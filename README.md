@@ -2,6 +2,10 @@
 
 A local YouTube dashboard built with Flask, PostgreSQL and AiraKit. Track channels and new uploads, compare up to four videos, review comment threads and export PDF, Excel or PNG reports.
 
+![YouTrack dashboard showing 28 days of fictional channel metrics and top videos](docs/dashboard.png)
+
+*Pinguim em Código is a fictional channel. All data shown is simulated.*
+
 ## Run locally
 
 Install Docker Compose. For a fresh installation, copy `.env.example` to `.env` and set a unique `POSTGRES_PASSWORD` before creating the database. Keep the existing file when upgrading.
