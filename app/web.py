@@ -1,0 +1,253 @@
+import io
+from urllib.parse import urlsplit
+
+from flask import Flask, request, jsonify, render_template, send_file
+import psycopg
+from . import db, history, youtube as yt, reports
+
+app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 4096
+db.init()
+
+
+@app.before_request
+def protect():
+    if request.host.split(":")[0] not in {"localhost", "127.0.0.1"}:
+        return "Acesso somente pelo servidor local", 403
+    if request.method != "GET" and request.method != "HEAD":
+        origin = request.headers.get("Origin")
+        if not request.is_json or (origin and urlsplit(origin).netloc != request.host):
+            return jsonify(error="Origem ou formato inválido."), 403
+
+
+@app.after_request
+def headers(response):
+    response.headers["Cache-Control"] = "no-store" if not request.path.startswith("/static/") else "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com "
+        "https://yt3.ggpht.com https://yt3.googleusercontent.com")
+    return response
+
+
+@app.errorhandler(yt.Problem)
+def invalid(error):
+    return jsonify(error=str(error)), 400
+
+
+@app.errorhandler(psycopg.Error)
+def database_error(error):
+    app.logger.error("PostgreSQL: %s", type(error).__name__)
+    return jsonify(error="Erro de acesso ao banco de dados."), 503
+
+
+def body():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise yt.Problem("Dados inválidos.")
+    return data
+
+
+@app.get("/")
+def home():
+    return render_template("index.html")
+
+
+@app.get("/health")
+def health():
+    with db.connect() as conn:
+        conn.execute("SELECT 1")
+    return {"ok": True}
+
+
+@app.get("/api/dashboard")
+def dashboard():
+    return history.load(request.args)
+
+
+@app.post("/api/key")
+def key():
+    yt.save_key(str(body().get("key", "")).strip())
+    return {"ok": True}
+
+
+@app.post("/api/channels")
+def add():
+    data = body()
+    return db.collect(target=str(data.get("target", "")), hours=data.get("hours"))
+
+
+@app.post("/api/channels/<channel>/collect")
+def collect(channel):
+    return db.collect(channel_id=channel)
+
+
+@app.route("/api/channels/<channel>", methods=["PATCH", "DELETE"])
+def edit(channel):
+    with db.connect() as conn:
+        db.lock(conn, channel)
+        if request.method == "DELETE":
+            result = conn.execute("DELETE FROM channels WHERE id=%s", (channel,))
+        elif "launch_days" in body():
+            days = body()["launch_days"]
+            if type(days) is not int or days not in (0,1,7,15,30):
+                raise yt.Problem("Escolha uma duração válida.")
+            result = conn.execute("""UPDATE channels SET launch_days=%s,discover_at=now(),
+                launch_since=CASE WHEN launch_days=0 THEN now() ELSE launch_since END
+                WHERE id=%s""",(days,channel))
+            conn.execute("""UPDATE videos SET auto_until=published+%s*interval '1 day',
+                          paused=published+%s*interval '1 day'<=now()
+                          WHERE channel=%s AND auto_until>now() AND NOT paused""",(days,days,channel))
+        elif "mode" in body():
+            mode, recent = body()["mode"], body().get("recent")
+            if mode not in ("all","selected","recent") or type(recent) is not int or not 1 <= recent <= 5000:
+                raise yt.Problem("Confira o modo e a quantidade de vídeos.")
+            result = conn.execute("UPDATE channels SET mode=%s,recent=%s,next_at=now() WHERE id=%s",
+                                  (mode,recent,channel))
+            if result.rowcount:
+                conn.execute("UPDATE videos SET included=false WHERE channel=%s", (channel,))
+        else:
+            hours = db.validate_hours(body().get("hours"))
+            result = conn.execute("""UPDATE channels SET hours=%s, next_at=last_at+%s*interval '1 hour'
+                                  WHERE id=%s""", (hours, hours, channel))
+        if not result.rowcount:
+            raise yt.Problem("Canal não encontrado.")
+    return {"ok": True}
+
+
+@app.patch("/api/videos/<video>")
+def pin(video):
+    data = body()
+    if type(data.get("pinned")) is not bool or not isinstance(data.get("channel"), str):
+        raise yt.Problem("Estado inválido.")
+    with db.connect() as conn:
+        db.lock(conn, data["channel"])
+        if "social_views" in data:
+            views = data["social_views"]
+            if views is not None and (type(views) is not int or not 0 <= views <= 10**16):
+                raise yt.Problem("Informe um número inteiro de visualizações.")
+            result = conn.execute("""UPDATE videos SET social_views=%s,social_at=now()
+                WHERE id=%s AND channel=%s""",(views,video,data["channel"]))
+        elif "paused" in data:
+            cadence = data.get("cadence")
+            if cadence is not None:
+                db.validate_hours(cadence)
+            if type(data["paused"]) is not bool:
+                raise yt.Problem("Estado inválido.")
+            result = conn.execute("""UPDATE videos SET auto_until=NULL,pinned=%s,paused=%s,cadence=%s,
+                due=seen+%s::int*interval '1 hour',comment_due=now()
+                WHERE id=%s AND channel=%s""",
+                (data["pinned"],data["paused"],cadence,cadence,video,data["channel"]))
+        else:
+            result = conn.execute("UPDATE videos SET pinned=%s WHERE id=%s AND channel=%s",
+                                  (data["pinned"], video, data["channel"]))
+        if not result.rowcount:
+            raise yt.Problem("Vídeo não encontrado.")
+    return {"ok": True}
+
+
+@app.get("/api/export/<fmt>")
+def export(fmt):
+    if fmt not in reports.FORMATS:
+        raise yt.Problem("Formato inválido.")
+    include = request.args.get("comments") == "1"
+    data = history.load(request.args, detail=fmt == "xlsx", include_comments=include)
+    if not data.get("latest"):
+        raise yt.Problem("Não há coletas no período selecionado.")
+    metric = request.args.get("metric", "views")
+    if metric not in data["metrics"]:
+        raise yt.Problem("Métrica inválida.")
+    writer, mime = reports.FORMATS[fmt]
+    suffix = ""
+    if "discussion" in data:
+        suffix = "-comentarios"
+        if fmt == "png":
+            writer, mime, fmt = reports.png_bundle, "application/zip", "zip"
+    name = f"youtrack-{data['video'] or data['channel']}-{data['start']}-{data['end']}{suffix}.{fmt}"
+    return send_file(io.BytesIO(writer(data, metric)), as_attachment=True, download_name=name, mimetype=mime)
+
+
+@app.post("/api/videos/<video>/reach")
+def reach(video):
+    params = body()
+    start, end = history.period({"start":params.get("start"),"end":params.get("end")},
+                                db.now().astimezone(db.TZ).date())
+    total, searches = params.get("total"), params.get("searches")
+    if type(total) is not int or type(searches) is not int or not 0 <= searches <= total < 10**16 or not total:
+        raise yt.Problem("Informe o total e quantas dessas impressões vieram da pesquisa.")
+    with db.connect() as conn:
+        conn.execute('''INSERT INTO reach VALUES (%s,%s,%s,%s,%s)
+                      ON CONFLICT(video,start_date,end_date) DO UPDATE SET
+                      total=excluded.total, searches=excluded.searches''', (video,start,end,total,searches))
+    return {"ok": True}
+
+
+@app.get("/api/thumbnail/<int:art>")
+def thumbnail(art):
+    with db.connect() as conn:
+        row = conn.execute("SELECT picture FROM artwork WHERE id=%s",(art,)).fetchone()
+    if not row:
+        return "",404
+    return send_file(io.BytesIO(row["picture"]),mimetype="image/jpeg")
+
+
+@app.post("/api/backup")
+def backup():
+    import os
+    import subprocess
+    import tempfile
+    out = tempfile.TemporaryFile()
+    try:
+        subprocess.run(["pg_dump","--no-owner","-Fc","-U",os.environ["POSTGRES_USER"],
+                        os.environ["POSTGRES_DB"]],env={**os.environ,"PGPASSWORD":os.environ["POSTGRES_PASSWORD"]},
+                       check=True,timeout=300,stdout=out)
+        out.seek(0)
+        subprocess.run(["pg_restore","--list"],stdin=out,check=True,timeout=30,stdout=subprocess.DEVNULL)
+        out.seek(0)
+    except (OSError,subprocess.SubprocessError):
+        out.close()
+        raise yt.Problem("Não foi possível gerar e validar o backup.")
+    filename=db.now().astimezone(db.TZ).strftime("youtrack-%Y-%m-%d-%H%M%S.dump")
+    return send_file(out,mimetype="application/octet-stream",as_attachment=True,download_name=filename)
+
+
+@app.get("/api/compare/<fmt>")
+def compare(fmt):
+    ids = request.args.getlist("id")
+    if fmt not in reports.FORMATS or not 2<=len(ids)<=4 or len(set(ids))!=len(ids):
+        raise yt.Problem("Selecione de 2 a 4 vídeos distintos.")
+    data = history.load(request.args)
+    available = {v["id"]:v for v in data.get("videos",[])}
+    if not all(i in available for i in ids):
+        raise yt.Problem("Seleção indisponível para o canal e período.")
+    rows = [available[i] for i in ids]
+    if not data["demo"]:
+        with db.connect() as conn:
+            for row in rows:
+                if row.get("thumbnail_id"):
+                    image = conn.execute("SELECT picture FROM artwork WHERE id=%s",
+                                         (row["thumbnail_id"],)).fetchone()
+                    if image:
+                        row["picture"] = image["picture"]
+    content = reports.comparison(data,rows,fmt)
+    return send_file(io.BytesIO(content),as_attachment=True,mimetype=reports.FORMATS[fmt][1],
+                     download_name=f"comparacao-{data['start']}-{data['end']}.{fmt}")
+
+
+@app.get("/api/events")
+def events():
+    """Postgres delivers notifications only after the collecting transaction commits."""
+    def stream():
+        with db.connect() as conn:
+            conn.autocommit = True
+            conn.execute("LISTEN youtrack_events")
+            yield "retry: 3000\ndata: ready\n\n"
+            while True:
+                for notice in conn.notifies(timeout=10, stop_after=1):
+                    yield f"data: {notice.payload}\n\n"
+                yield ": keepalive\n\n"
+
+    return app.response_class(stream(), mimetype="text/event-stream",
+                              headers={"X-Accel-Buffering":"no"})

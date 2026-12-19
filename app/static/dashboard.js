@@ -1,0 +1,648 @@
+import {tr, locale, longDate, shortDate, relative, translate, languagePicker} from "./i18n.js"
+import {plot,spark} from './chart.js'
+const $ = s => document.querySelector(s)
+const icon = (name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="/static/icons.svg#${name}"/></svg>`
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const fmt = n=>n==null?'—':n.toLocaleString(locale)
+
+const date = longDate
+const stamp = s=>s?shortDate(s)+' · '+s.slice(11,16):'—'
+const offset = (s,n)=>new Date(Date.parse(s)+n*86400000).toISOString().slice(0,10)
+const interval = hours=>hours===1?tr("hourly"):hours<24?`${tr('every')} ${hours} ${tr('hours')}`:hours===24?tr("daily"):`${tr('every')} ${hours/24} ${tr('days')}`
+const pages = {
+  overview:[tr("overview"),'LayoutDashboard'], channels:[tr("channels"),'MonitorPlay'],
+  videos:[tr("videos"),'SquarePlay'], reports:[tr("reports"),'FileChartColumn'],
+  runs:[tr("snapshots"),'Activity'], settings:[tr("settings"),'Settings']
+}
+const colors=['#7351f8','#2786f9','#f58b37']
+const symbols={views:'Eye',subscribers:'UsersRound',uploads:'SquarePlay',likes:'ThumbsUp',comments:'MessageCircle'}
+const formats={pdf:['PDF','FileText',tr("summary_with_charts_and_tables")],xlsx:['Excel (XLSX)','FileSpreadsheet',tr("all_snapshots_in_the_period")],png:[tr("image_png"),'Image',tr("high_resolution_visual_summary")]}
+const modal=$('#modal')
+let preset=28
+const chosen=new Set()
+let comparing=false, withComments=false
+let visible=50
+let data, page='overview', metric='views', sortKey='views', desc=true, search='', seq=0, timer, loading=false
+let query={}
+const channel = ()=>data.channels.find(c=>c.id===data.channel)
+const selected = ()=>data.video?data.catalog.find(v=>v.id===data.video):null
+const avatar = c=>c.image?`<img class="avatar" src="${esc(c.image)}" alt="">`:`<span class="avatar">${esc(c.title[0])}</span>`
+const identity = c=>`${avatar(c)}<span class="ellipsis">${esc(c.title)}<small class="ellipsis">${esc(c.handle||'YouTube')}</small></span>`
+const btn = (action,txt,symbol,cls='',val='')=>`<button class="btn ${cls}" data-action="${action}" data-value="${esc(val)}">${icon(symbol)}${txt}</button>`
+const ibtn = (act,ico,title,val='',cls='')=>`<button class="icon-btn ${cls}" title="${esc(title)}" aria-label="${esc(title)}" data-action="${act}" data-value="${esc(val)}">${icon(ico)}</button>`
+const item = (act,txt,val='',ico='',chosen=false)=>`<button class="${chosen?'chosen':''}" data-action="${act}" data-value="${esc(val)}">${ico?icon(ico):''}${txt}</button>`
+const pop = (trigger,list,cls='btn',left=false)=>`<div class="pop"><button data-action="toggle" aria-expanded="false" class="${cls}">${trigger}${icon('ChevronDown','last')}</button><div class="popup ${left?'left':''}" hidden>${list}</div></div>`
+const glyph = (name,color='var(--color-primary)')=>`<div class="glyph" style="--tint:${color}">${icon(name)}</div>`
+
+function notify(message){
+  const toast=$('#toast')
+  toast.textContent=message
+  toast.hidden=false
+  clearTimeout(timer)
+  timer=setTimeout(()=>toast.hidden=true,4500)
+}
+async function api(path,method='GET',body={}){
+  const res=await fetch('/api/'+path,method==='GET'?{}:{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  const value=await res.json().catch(()=>null)
+  if(!res.ok||!value) throw Error(translate(value?.error)||tr("operation_failed_check_the_server"))
+  if(value.error)value.error=translate(value.error)
+  return value
+}
+async function load(changes={},silent=false){
+  fetching=true
+  const id=++seq
+  const next={...query,...changes}
+  if(preset){delete next.start;delete next.end;next.days=preset}
+  else delete next.days
+  try{
+    const out=await api('dashboard?'+new URLSearchParams(next))
+    if(id!==seq) return
+    if(data?.channel!==out.channel || data?.video!==out.video){
+      chosen.clear();comparing=false;withComments=false
+    }
+    const available=new Set((out.videos||[]).map(v=>v.id))
+    for(const id of chosen)if(!available.has(id))chosen.delete(id)
+    for(const k of Object.keys(out.labels||{}))out.labels[k]=translate(out.labels[k])
+    for(const r of out.runs||[]){ r.origin=translate(r.origin);r.error=translate(r.error) }
+    for(const v of out.catalog||[])v.comment_error=translate(v.comment_error)
+    data=out
+    query=next
+    if(!data.metrics?.includes(metric)) metric='views'
+    render(silent)
+  }catch(e){
+    if(!data) $('#content').innerHTML=`<section class="card empty">${esc(e.message)}${btn('retry',tr("retry"),'RefreshCw')}</section>`
+    else if(!silent) notify(e.message)
+  }finally{if(seq===id)fetching=false}
+}
+function ago(s){
+  const n=Math.floor((new Date(data.now)-new Date(s))/60000)
+  return n<1?tr("now"):n<60?relative(n,"minute"):n<1440?relative(Math.floor(n/60),"hour"):`${tr('on')} `+stamp(s)
+}
+function frame(){
+  const c=channel()
+  $('#nav').innerHTML=Object.entries(pages).map(([key,[name,i]],n)=>
+    (n===0?`<div class="section">${tr('main')}</div>`:n===4?`<div class="section">${tr('system')}</div>`:'')+
+    `<a href="#${key}" ${page===key?'class="active" aria-current="page"':''}>${icon(i)}${name}</a>`).join('')
+  $('#asideFoot').innerHTML=(data.demo?`<div class="demo-box">${icon('FlaskConical')}<strong>${tr('demo_mode')}</strong>
+    <p>${tr('explore_the_dashboard_with_sample_data')}</p>${btn('connect',tr("connect_youtube"),'Plus')}</div>`:'')+
+    `<div class="server inline"><i class="dot"></i>${tr('local_server')}</div>`
+  const menu=data.channels.map(ch=>item('channel',avatar(ch)+`<span class="ellipsis">${esc(ch.title)}</span>`,ch.id,'',ch===c)).join('')
+  $('#bar').innerHTML=`<div class="inline">${ibtn('menu','Menu',tr("open_menu"),'','mobile')}
+    ${c?pop(identity(c),menu+'<hr>'+item('add',tr("add_channel"),'','Plus'),'channel',true):btn('add',tr("add_channel"),'Plus')}</div>
+    <div class="inline">${data.demo?`<button class="short-demo" data-action="connect" title="${tr('connect_youtube')}">Demo</button>`:''}${c?`<span class="sync inline" title="${stamp(c.last_at)}">${tr('last_snapshot')} ${ago(c.last_at)}</span>
+    ${ibtn('refresh','RefreshCw',tr("collect_now"))}<i class="line"></i>`:''}
+    ${ibtn('theme',getEffectiveTheme()==='dark'?'Sun':'Moon',tr("toggle_theme"))}
+    <button class="avatar profile" data-action="settings" aria-label="${tr('server_settings')}" title="${tr('server_settings')}">${icon('CircleUserRound')}</button></div>`
+}
+function periodButton(){
+  const options={1:tr("today"),7:tr("last_7_days"),14:tr("last_14_days"),28:tr("last_28_days")}
+  const match=Object.keys(options).find(n=>data.end===data.today&&data.start===offset(data.today,1-n))
+  const text=options[match]||shortDate(data.start)+' – '+shortDate(data.end)
+  return pop(icon('CalendarDays')+text,Object.entries(options).map(([n,s])=>item('period',s,n,'',match===n)).join('')+'<hr>'+item('custom',tr("custom_range"),'','CalendarDays'))
+}
+function heading(){
+  let title=`<h1>${pages[page][0]}</h1>`, actions=''
+  if(channel() && ['overview','videos','reports'].includes(page)){
+    if(selected()) title=`<div class="title-line"><button class="link" data-action="back">${icon('ChevronLeft')}${tr('videos')}</button><h1>${esc(selected().title)}</h1></div>`
+    actions=periodButton()
+    if(page==='videos'&&!data.video) actions+=btn('add',tr("add_video"),'Plus','btn_act')
+    else if(page!=='reports') actions+=pop(icon('Download')+tr("export"),commentOption()+Object.entries(formats).map(([k,v])=>item('export',v[0],k,v[1])).join(''),'btn btn_act')
+  }
+  if(page==='channels') actions=btn('add',tr("add_channel"),'Plus','btn_act')
+  if(page==='runs'&&channel()) actions=periodButton()+btn('refresh',tr("collect_now"),'RefreshCw','btn_act')
+  return `<div class="heading between">${title}<div class="actions inline">${actions}</div></div>`
+}
+function stats(){
+  return '<div class="kpis">'+data.metrics.map((key,i)=>{
+    const n=data.latest[key], base=data.first[key]
+    let caption=base==null||n==null?tr("unavailable"):data.count===1?tr("first_snapshot"):`${tr('start_of_period')} · ${fmt(base)}`
+    let values=data.series.map(p=>p[key])
+    if(data.demo&&base&&n!=null){
+      const change=((n-base)/base*100).toLocaleString(locale,{maximumFractionDigits:1})
+      caption=`<span class="badge-gain">${icon('ArrowUpRight')}${change}%</span> ${tr('in_period')}`
+      if(!data.video && data.start!==data.end && key!=='uploads') values=data.series.map(p=>p.daily[key])
+    }
+    return `<button class="card stat ${data.demo?'':'live'} ${fmt(n).length>9?'wide':''}" data-action="metric" data-value="${key}" title="${tr('show_on_chart')} · ${data.labels[key]}">
+      <div class="inline stat-title">${glyph(symbols[key],colors[i])}${data.labels[key]}</div>
+      <div class="value" ${fmt(n).length>11?'style="font-size:22px"':''}>${fmt(n)}</div>
+      <div class="stat-footer">${caption}</div>${spark(values,colors[i],'kpi'+i)}</button>`
+  }).join('')+'</div>'
+}
+function chart(){
+  const hasPrior=data.prior.some(p=>p[metric]!=null)
+  return `<section class="card chart"><div class="between chart-head">
+    <h2>${data.video?tr("video_performance"):tr("channel_performance")}</h2>
+    <div class="legend inline"><span>${tr('current_period')}</span>${hasPrior?`<span class="prev">${tr('previous_period')}</span>`:''}</div>
+    ${pop(data.labels[metric],data.metrics.map(k=>item('metric',data.labels[k],k,symbols[k],metric===k)).join(''),'btn compact')}
+    </div><div id="plot" role="figure" aria-label="${data.labels[metric]} ${data.start===data.end?tr("by_hour"):tr("by_day")}. ${tr('use_the_arrow_keys_to_inspect_values')}" tabindex="0"></div></section>`
+}
+function tableRows(full){
+  const known=new Set(data.videos.map(v=>v.id))
+  const list=full?[...data.videos,...data.catalog.filter(v=>!known.has(v.id)).map(v=>({...v,trend:[]}))]:data.videos.filter(v=>v.views!=null).slice(0,10)
+  const rows=list.filter(v=>v.title.toLowerCase().includes(search.toLowerCase()))
+  rows.sort((a,b)=>{
+    const x=a[sortKey],y=b[sortKey]
+    if(x==null||y==null)return (x==null)-(y==null)
+    return (desc?-1:1)*(typeof x==='string'?x.localeCompare(y):x-y)
+  })
+  return rows.slice(0,full?visible:10).map((v,i)=>`<tr>
+    <td><div class="inline">${full?(comparing?`<input type="checkbox" title="${tr('select_to_compare')}" aria-label="${tr('compare')} ${esc(v.title)}" data-compare="${esc(v.id)}" ${chosen.has(v.id)?'checked':''} ${v.at?'':'disabled'}>`:''):`<b class="rank">${data.videos.indexOf(v)+1}</b>`}<button data-action="video" data-value="${esc(v.id)}" class="inline video">
+    ${v.image?`<img loading="lazy" class="thumb" alt="" src="${v.thumbnail_id?`/api/thumbnail/${v.thumbnail_id}`:esc(v.image)}">`:glyph('SquarePlay')}
+    <span><strong>${esc(v.title)}</strong><small>${full&&!data.demo?description(v)+' · ':''}${date(v.published)}</small></span></button></div></td>
+    ${['views','likes','comments'].map(k=>`<td title="${tr('snapshot')} de ${stamp(v.at)}">${fmt(v[k])}</td>`).join('')}
+    <td>${spark(v.trend,'#7959fa','vid'+i)||'—'}</td>
+    <td>${full&&!data.demo?ibtn('configure','Settings',tr("track_video"),v.id):ibtn('video','ChevronRight',tr("view_performance"),v.id)}</td>
+    </tr>`).join('')||`<tr><td colspan="6" class="empty">${tr('no_videos_found_in_this_period')}</td></tr>`
+}
+function videoTable(full=false){
+  const columns={title:tr("video"),views:tr("views"),likes:tr("likes"),comments:tr("comments")}
+  return `<section class="card"><div class="between table-top"><h2>${full?tr("channel_videos"):tr("top_10_by_views")}</h2>
+    ${full?`<label class="search">${icon('Search')}<input id="search" class="input" type="search" placeholder="${tr('search_videos')}" aria-label="${tr('search_videos')}" value="${esc(search)}"></label>`:
+      `<div class="inline">${data.demo?'':btn('social','Social Blade','ExternalLink','compact')}<a href="#videos" class="link">${tr('view_all')} ${icon('ArrowRight')}</a></div>`}</div>
+    <div class="table-wrap"><table class="video-list"><thead><tr>${Object.entries(columns).map(([k,name])=>`<th><button data-action="sort" data-value="${k}">${name}${sortKey===k?icon(desc?'ArrowDown':'ArrowUp'):''}</button></th>`).join('')}
+      <th>${tr('trend')}</th><th></th></tr></thead><tbody id="videos">${tableRows(full)}</tbody></table></div>${full&&visible<data.catalog.length?btn('more',tr("show_more"),'ChevronDown','compact more'):''}</section>`
+}
+function readings(){
+  if(!data.count)return ''
+  return `<section class="card"><div class="table-top between"><h2>${data.video?tr("video_snapshots"):tr("channel_snapshots")}</h2>
+    <small>${data.count>100?`${tr('latest_100_of')} `+fmt(data.count):fmt(data.count)+` ${tr('in_period')}`} · ${data.zone}</small></div>
+    <div class="table-wrap history"><table><thead><tr><th>${tr('date_and_time')}</th>${data.metrics.map(k=>'<th>'+data.labels[k]+'</th>').join('')}</tr></thead>
+    <tbody>${data.readings.map(r=>`<tr><td>${date(r.at)} · ${r.at.slice(11,19)}</td>${data.metrics.map(k=>`<td>${fmt(r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`
+}
+function commentOption(){
+  return data.demo?'':`<label class="include-comments"><span class="inline"><input type="checkbox" id="includeComments" ${withComments?'checked':''}>${tr('include_comments_and_replies')}</span>
+    <small>${tr('all_saved_messages')} ${data.video?tr("for_this_video"):tr("for_videos_tracked_in_this_period")}. ${tr('for_png_the_zip_includes_a_spreadsheet')}</small></label>`
+}
+function reportList(){
+  return `<section class="card panel"><h2>${tr('export_report')}</h2><p>${esc(selected()?.title||channel().title)} · ${date(data.start)} ${tr('to')} ${date(data.end)} · ${fmt(data.count)} ${tr('snapshots_alt')}</p>${commentOption()}${Object.entries(formats).map(([f,[name,i,desc]])=>
+    `<div class="row-item between"><div class="inline">${glyph(i)}<div><strong>${name}</strong><p>${desc}</p></div></div>${btn('export',tr("download"),'Download','compact',f)}</div>`).join('')}</section>`
+}
+function channelsPanel(){
+  return `<section class="card panel"><header><h2>${tr('tracked_channels')}</h2><p>${tr('videos_inherit_the_channel_schedule_by_def')}</p></header>${data.channels.map(c=>
+    `<div class="between row-item"><button class="channel" data-action="channel" data-value="${esc(c.id)}">${identity(c)}</button>
+    <div><strong>${interval(c.hours)}</strong><p>${tr('next_snapshot')} · ${stamp(c.next_at)}</p></div>
+    <div class="inline">${data.demo?btn('connect',tr("connect_youtube"),'Plus','compact'):btn('launch',tr("new_releases"),'Zap','compact',c.id)+btn('interval',tr("edit_interval"),'Clock3','compact',c.id)+ibtn('remove','Trash2',tr("remove_channel"),c.id,'danger')}</div></div>`).join('')}</section>`
+}
+function runsPanel(){
+  const c=channel()
+  return `<section class="card panel"><div class="between"><div><h2>${interval(c.hours)}</h2><p>${tr('next_snapshot')} · ${stamp(c.next_at)} · ${data.zone}</p></div>
+    ${btn('interval',tr("edit_interval"),'Clock3','compact',c.id)}</div></section>
+    <section class="card"><div class="table-top between"><h2>${tr('snapshot_history')}</h2><small>${tr('up_to_100_entries_per_period')}</small></div><div class="table-wrap history"><table>
+    <thead><tr><th>${tr('date_and_time')}</th><th>${tr('type')}</th><th>${tr('videos')}</th><th>${tr('status')}</th></tr></thead><tbody>
+    ${data.runs.map(r=>`<tr><td>${date(r.at)} · ${r.at.slice(11,19)}</td><td>${r.origin}</td><td>${fmt(r.count)}</td><td>${r.error?`<span class="danger">${esc(r.error)}</span>`:`<span class="badge-kit badge-kit--success">${tr('completed')}</span>`}</td></tr>`).join('')}</tbody></table></div></section>`
+}
+function settingsPanel(){
+  return languagePicker()+`<section class="card panel"><h2>${tr('youtube_connection')}</h2>
+    <div class="row-item between"><div><strong>YouTube Data API v3</strong>
+    <p>${data.env?tr("key_managed_in_env"):data.key?tr("key_saved_on_the_local_server"):tr("enter_your_key_to_start_collecting_public")}</p></div>
+    ${data.env?'':btn('connect',data.key?tr("change_key"):tr("set_api_key"),'KeyRound')}</div>
+    <div class="row-item"><strong>${tr('data_and_privacy')}</strong>
+    <p>${tr('public_youtube_snapshots_stay_in_local_pos')}</p>
+    <p><a target="_blank" rel="noopener" href="https://www.youtube.com/t/terms">${tr('youtube_terms')}</a> · <a target="_blank" rel="noopener" href="https://policies.google.com/privacy">${tr('google_privacy')}</a></p></div></section>
+    <section class="card panel"><h2>${tr('local_server')}</h2>
+    <div class="row-item between"><strong>${tr('time_zone')}</strong>${data.zone}</div>
+    <div class="row-item between"><strong>${tr('videos_per_channel')}</strong>${channel()?modeLabel(channel()):data.recent+' '+tr('most_recent')}</div>
+    <div class="row-item between"><div><strong>${tr('postgresql_backup')}</strong><p>${tr('daily_at_03_00_backups_folder')}</p><p>${tr('includes_all_channels_comments_and_thumbna')}</p></div>${btn('backup',tr("download_backup"),'Download','compact')}</div>
+    <div class="row-item between"><strong>${tr('appearance')}</strong>${btn('theme',tr("toggle_theme"),'Sun','compact')}</div></section>`
+}
+function body(){
+  if(page==='settings')return settingsPanel()
+  if(!channel())return `<section class="card empty">${icon('MonitorPlay')}<h2>${tr('add_your_first_channel')}</h2>${tr('paste_a_handle_or_youtube_link_to_save_you')}${btn('add',tr("add_channel"),'Plus','btn_act')}</section>`
+  if(page==='channels')return channelsPanel()
+  if(page==='runs')return runsPanel()+readings()
+  let html=data.runs[0]?.error?`<div class="alert alert--warning">${icon('CircleAlert')}${esc(data.runs[0].error)}</div>`:''
+  if(page==='videos'&&!selected())return html+`<section class="card panel"><div class="between"><div><h2>${modeLabel(channel())}</h2><p>${comparing?tr("select_2_4_videos_this_does_not_change_tra"):tr("use_each_video_s_gear_to_start_pause_or_ch")}</p></div><div class="inline">${comparing?btn('selection',tr("cancel"),'X','compact')+btn('compare',tr("compare"),'ChartNoAxesCombined','compact btn_act'):btn('mode',tr("tracking"),'SlidersHorizontal','compact')+btn('selection',tr("compare_videos"),'ChartNoAxesCombined','compact')}</div></div></section>`+launchPanel()+videoTable(true)
+  if(selected()&&!data.demo)html+=`<div class="between"><a href="https://www.youtube.com/watch?v=${esc(data.video)}" target="_blank" rel="noopener" class="link">${tr('watch_on_youtube')} ${icon('ExternalLink')}</a>${btn('configure',description(selected()),'Settings','compact',data.video)}</div>`
+  if(!data.latest)return html+`<section class="card empty">${icon('CalendarDays')}<h2>${tr('no_snapshots_in_this_period')}</h2>${tr('choose_another_period_to_see_available_dat')}${btn('period',tr("last_28_days"),'CalendarDays','','28')}</section>`
+  if(page==='reports')html+=reportList()
+  if(!data.demo && data.count===1)html+=`<div class="alert alert--info">${tr('first_snapshot_saved_the_chart_shows_the_l')}</div>`
+  html+=stats()+chart()
+  if(selected()&&!data.demo)html+=extras()
+  if(selected()||page==='reports')html+=readings()
+  if(!selected()&&page!=='reports')html+=videoTable()
+  const note=data.demo?tr("demo_with_fictional_data")+
+    (!data.video&&data.start!==data.end?` ${tr('the_chart_shows_daily_values')}`:''):
+    `YouTube Data API v3 · ${tr('cumulative_totals_last_snapshot_on')} ${stamp(data.latest.at)}. `+
+    tr("a_dash_indicates_missing_data")
+  return html+`<p class="notice">${icon('Info')}${note}</p>`
+}
+let observer
+function render(live=false){
+  const searchInput=live&&$('#search:focus')
+  const opened=live?[...document.querySelectorAll('.conversation details[open]')].map(el=>el.dataset.thread):[]
+  const scroll=live?[...document.querySelectorAll('.threads,.table-wrap')].map(el=>[el.scrollLeft,el.scrollTop]):[]
+  if(live&&page==='settings'){frame();return}
+  document.title='YouTrack · '+pages[page][0]
+  frame()
+  $('#content').innerHTML=heading()+'<div class="stack">'+body()+'</div>'
+  if(searchInput&&$('#search')){
+    $('#search').focus({preventScroll:true})
+    $('#search').setSelectionRange(searchInput.selectionStart,searchInput.selectionEnd)
+  }
+  if(live){
+    document.querySelectorAll('.conversation details').forEach(el=>el.open=opened.includes(el.dataset.thread))
+    document.querySelectorAll('.threads,.table-wrap').forEach((el,i)=>{if(scroll[i])el.scroll(...scroll[i])})
+  }
+  updateComparison()
+  observer?.disconnect()
+  const el=$('#plot')
+  if(el){
+    observer=new ResizeObserver(()=>plot(el,data,metric))
+    observer.observe(el)
+  }
+}
+function dialog(title,fields,label,callback,del=false){
+  modal.innerHTML=`<div class="between"><h2>${title}</h2>${ibtn('close','X',tr("close"))}</div>
+  <form class="form">${fields}<div class="alert alert--error" hidden></div>
+  <button class="btn ${del?'btn_del':'btn_act'}" type="submit">${label}</button></form>`
+  modal.showModal()
+  const form=modal.querySelector('form')
+  form.onsubmit=async e=>{
+    e.preventDefault()
+    const b=form.querySelector('button[type=submit]'), err=form.querySelector('.alert--error')
+    b.disabled=true; b.textContent=tr("please_wait");err.hidden=true
+    try{
+      await callback(Object.fromEntries(new FormData(form)))
+      if(form.isConnected)modal.close()
+    }catch(ex){err.textContent=ex.message;err.hidden=false}
+    finally{b.disabled=false;b.textContent=label}
+  }
+}
+const field = (name,label,type='text',attrs='')=>`<label class="field"><span class="field-label">${label}</span><input class="input" type="${type}" name="${name}" ${attrs} required></label>`
+function hoursField(value){
+  return `<label class="field"><span class="field-label">${tr('collection_interval')}</span><div class="select-wrap">
+    <select class="select" name="hours">${data.intervals.map(n=>`<option value="${n}" ${value===n?'selected':''}>${interval(n)}</option>`).join('')}</select></div></label>`
+}
+function connect(){
+  const first=!data.key
+  dialog(tr("connect_youtube"),`<p>${tr('enable_youtube_data_api_v3_in')} <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> ${tr('and_create_an')} <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">${tr('api_key')}</a> ${tr('restricted_to_this_service')}</p>
+    ${field('key',tr("api_key_alt"),'password',`placeholder="${tr('paste_your_key')}" autocomplete="off" minlength="20" maxlength="160"`)}
+    <p>${tr('the_server_checks_your_key_with_google_and')} <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">${tr('youtube_terms')}</a>. ${tr('see_the')} <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">${tr('google_privacy_policy')}</a>.</p>`,
+    tr("verify_and_save"),async values=>{
+      await api('key','POST',values)
+      await load({channel:'',video:''})
+      notify(tr("key_verified_and_saved"))
+      if(first&&!data.channels.length)add()
+    })
+}
+function add(){
+  if(!data.key)return connect()
+  dialog(tr("add_channel_or_video"),field('target',tr("handle_id_or_youtube_link"),'text',`placeholder="${tr('channel_or_https_youtu_be')}" maxlength="500"`)+
+    hoursField(24)+`<p>${tr('adding_a_video_also_tracks_its_channel_exi')}</p>`,
+    tr("start_tracking"),async values=>{
+      const result=await api('channels','POST',{...values,hours:+values.hours})
+      preset=28;query={channel:result.id,video:result.video||''}
+      await navigate(result.video?'videos':'overview',query.video)
+      notify(result.error||tr("first_snapshot_saved_to_postgresql"))
+    })
+}
+function changeInterval(id){
+  if(data.demo)return connect()
+  const c=data.channels.find(v=>v.id===id)
+  dialog(tr("edit_interval"),`<p>${esc(c.title)}</p>`+hoursField(c.hours)+`<p>${tr('the_next_check_is_scheduled_from_the_last')}</p>`,tr("save_interval"),async v=>{
+    await api('channels/'+id,'PATCH',{hours:+v.hours})
+    await load(); notify(tr("interval_updated"))
+  })
+}
+function remove(id){
+  const c=data.channels.find(v=>v.id===id)
+  dialog(tr("remove_channel_alt"),`<p>${tr('removing')} <strong>${esc(c.title)}</strong>${tr('will_delete_its_history_and_video_data_exi')}</p>`,tr("remove_channel_and_history"),async ()=>{
+    await api('channels/'+id,'DELETE')
+    await load({channel:'',video:''});notify(tr("channel_removed"))
+  },true)
+}
+function custom(){
+  const attrs=`min="${offset(data.today,-27)}" max="${data.today}"`
+  dialog(tr("custom_period"),`<div class="form-row">${field('start',tr("start"),'date',attrs+` value="${data.start}"`)}${field('end',tr("end"),'date',attrs+` value="${data.end}"`)}</div><p>${tr('select_a_single_day_for_hourly_data')}</p>`,
+    tr("apply_range"),async v=>{
+      if(v.start>v.end)throw Error(tr("start_date_must_precede_end_date"))
+      preset=0; await load(v)
+    })
+}
+async function download(fmt){
+  if(!data.latest)return notify(tr("no_snapshots_to_export_for_this_period"))
+  const params=new URLSearchParams({start:data.start,end:data.end,channel:data.channel,video:data.video,metric})
+  const include=withComments&&!data.demo
+  if(include)params.set('comments','1')
+  const ext=include&&fmt==='png'?'zip':fmt
+  const filename=`youtrack-${data.video||data.channel}-${data.start}-${data.end}${include?'-comentarios':''}.${ext}`
+  notify(tr("generating_report"))
+  const res=await fetch('/api/export/'+fmt+'?'+params)
+  if(!res.ok)throw Error(translate((await res.json().catch(()=>null))?.error)||tr("export_failed"))
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(await res.blob())
+  a.download=filename
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  notify(tr("report_ready"))
+}
+function closeMenus(){
+  document.querySelectorAll('.popup:not([hidden])').forEach(m=>{
+    m.hidden=true; m.previousElementSibling.setAttribute('aria-expanded','false')
+  })
+}
+function navigate(target,video=''){
+  document.body.classList.remove('open')
+  comparing=false;chosen.clear()
+  page=target
+  search='';sortKey='views';desc=true;metric='views'
+  if(location.hash!=='#'+page)history.pushState(null,'','#'+page)
+  window.scrollTo(0,0)
+  return load({video})
+}
+function route(){
+  const target=location.hash.slice(1)
+  return navigate(Object.hasOwn(pages,target)?target:'overview')
+}
+window.addEventListener('hashchange',route)
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeMenus();document.body.classList.remove('open')}
+})
+document.addEventListener('input',e=>{
+  if(e.target.id==='includeComments')withComments=e.target.checked
+  if(e.target.dataset.compare){
+    const id=e.target.dataset.compare
+    if(e.target.checked&&chosen.size>=4){e.target.checked=false;return notify(tr("choose_up_to_four_videos"))}
+    if(e.target.checked)chosen.add(id);else chosen.delete(id)
+    updateComparison()
+  }
+  if(e.target.id==='search'){
+    search=e.target.value
+    $('#videos').innerHTML=tableRows(true)
+  }
+})
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-action]')
+  if(b?.dataset.action==='toggle'){
+    const list=b.nextElementSibling, opening=list.hidden
+    closeMenus()
+    list.hidden=!opening;b.setAttribute('aria-expanded',String(opening));return
+  }
+  if(e.target.closest('.include-comments'))return
+  closeMenus()
+  const link=e.target.closest('a[href^="#"]')
+  if(link){e.preventDefault();await navigate(link.hash.slice(1));return}
+  if(!b)return
+  const v=b.dataset.value
+  try{
+    switch(b.dataset.action){
+      case 'retry':return route()
+      case 'menu':document.body.classList.add('open');break
+      case 'closeMenu':document.body.classList.remove('open');break
+      case 'close':modal.close();break
+      case 'theme':toggleTheme(null);frame();break
+      case 'settings':return navigate('settings')
+      case 'channel':query.channel=v;return navigate('overview')
+      case 'video':return navigate('videos',v)
+      case 'back':return navigate('videos')
+      case 'add':return add()
+      case 'connect':return connect()
+      case 'custom':return custom()
+      case 'period':preset=+v;return load()
+      case 'interval':return changeInterval(v)
+      case 'remove':return remove(v)
+      case 'sort':
+        desc=sortKey===v?!desc:v!=='title';sortKey=v;render();break
+      case 'metric':metric=v;render();break
+      case 'export':await download(v);break
+      case 'selection':comparing=!comparing;chosen.clear();render();break
+      case 'compare':return compare()
+      case 'launch':return launchForm(v)
+      case 'social':return socialPanel()
+      case 'lookup':return lookup(v)
+      case 'backup':await backup(b);break
+      case 'configure':return configureVideo(v)
+      case 'mode':return modeForm()
+      case 'replies':{
+        const all=[...document.querySelectorAll('.conversation details')]
+        const expand=all.some(t=>!t.open)
+        all.forEach(t=>t.open=expand)
+        b.textContent=expand?tr("collapse_replies"):tr("expand_replies")
+        break
+      }
+      case 'reach':return reachForm()
+      case 'more':visible+=50;render();break
+      case 'pin':{
+        const pinned=!data.catalog.find(x=>x.id===v).pinned
+        await api('videos/'+v,'PATCH',{pinned,channel:data.channel})
+        await load();notify(pinned?tr("video_pinned_for_future_checks"):tr("video_unpinned"));break
+      }
+      case 'refresh':{
+        if(data.demo){await load();notify(tr("demo_refreshed_connect_youtube_to_save_rea"));return}
+        if(loading)return
+        loading=true;b.disabled=true
+        try{
+          const r=await api('channels/'+data.channel+'/collect','POST')
+          await load();notify(r.error||tr("snapshot_saved_to_postgresql"))
+        }finally{loading=false;b.disabled=false}
+        break
+      }
+    }
+  }catch(ex){notify(ex.message)}
+})
+let stream, pending=false, refreshTimer, fetching=false
+route()
+function scheduleRefresh(){
+  pending=true
+  clearTimeout(refreshTimer)
+  refreshTimer=setTimeout(refreshLive,120)
+}
+async function refreshLive(){
+  if(!pending||document.hidden)return
+  if(fetching||loading||!data||$('.popup:not([hidden])')){
+    refreshTimer=setTimeout(refreshLive,300)
+    return
+  }
+  pending=false
+  const version=seq
+  await load({},true)
+  if(seq===version+1&&modal.open&&$('.comparison'))compare()
+}
+function listen(){
+  stream?.close()
+  if(document.hidden||!window.EventSource)return
+  stream=new EventSource('/api/events')
+  stream.onmessage=({data:event})=>{
+    if(event==='ready'||event==='channel:'+data?.channel||event==='video:'+data?.video||
+       (page==='channels'&&event.startsWith('channel:')))scheduleRefresh()
+  }
+}
+document.addEventListener('visibilitychange',listen)
+window.addEventListener('pagehide',()=>stream?.close())
+window.addEventListener('pageshow',e=>{if(e.persisted)listen()})
+listen()
+setInterval(()=>{
+  if(!document.hidden&&(!stream||stream.readyState!==1))scheduleRefresh()
+},5000)
+setInterval(()=>{if(!document.hidden)scheduleRefresh()},60000)
+
+
+const modeLabel=c=>c.mode==='all'?tr("all_videos"):c.mode==='selected'?tr("selected_only"):`${tr('latest')} ${c.recent||data.recent} ${tr('and_pinned')}`
+function modeForm(){
+  if(data.demo)return connect()
+  const c=channel()
+  dialog(tr("channel_tracking"),`<label class="field">${tr('included_videos')}<select class="select" name="mode">
+    ${[['all',tr("all_public_videos")],['recent',tr("latest_n_and_pinned")],['selected',tr("selected_only")]].map(([k,t])=>`<option value="${k}" ${c.mode===k?'selected':''}>${t}</option>`).join('')}</select></label>
+    ${field('recent',tr("number_of_recent_videos"),'number',`min="1" max="5000" value="${c.recent}"`)}
+    <p>${tr('saving_starts_a_background_check_large_cha')}</p>`,tr("save_and_collect"),async v=>{
+      await api('channels/'+c.id,'PATCH',{mode:v.mode,recent:+v.recent})
+      await load();notify(tr("check_scheduled_the_list_will_refresh_auto"))
+    })
+}
+function configureVideo(id){
+  const v=data.catalog.find(x=>x.id===id)
+  dialog(tr("track_video"),`<p>${esc(v.title)}</p>
+    <label class="field">${tr('tracking_alt')}<select class="select" name="state">
+      ${[['on',tr("enabled_keep_selected")],['auto',tr("follow_channel_rule")],['off',tr("disabled")]].map(([k,t])=>`<option value="${k}" ${(v.paused?'off':v.pinned?'on':'auto')===k?'selected':''}>${t}</option>`).join('')}
+    </select></label>
+    <label class="field">${tr('individual_interval')}<select class="select" name="cadence"><option value="">${tr('use_channel_interval')}</option>
+    ${data.intervals.map(h=>`<option value="${h}" ${h===v.cadence?'selected':''}>${interval(h)}</option>`).join('')}</select></label>
+    <p>${tr('a_custom_interval_keeps_this_video_selecte')}</p>`,tr("save"),async x=>{
+      await api('videos/'+id,'PATCH',{channel:data.channel,paused:x.state==='off',pinned:x.state==='on'||(x.state!=='off'&&!!x.cadence),cadence:x.state==='off'?null:+x.cadence||null})
+      await load();notify(tr("tracking_updated"))
+    })
+}
+function description(v){
+  return v.paused?(v.auto_until?tr("tracking_ended"):tr("paused")):v.auto_until?`${tr('new_release_until')} `+stamp(v.auto_until):v.cadence?interval(v.cadence):v.pinned?tr("tracking_active"):v.included?tr("channel_interval"):tr("not_selected")
+}
+function extras(){
+  const v=selected(), r=data.reach
+  return variants()+`<section class="card panel"><div class="between"><h2>${tr('youtube_search_impressions')}</h2>
+    ${btn('reach',tr("enter_impressions"),'Edit3','compact')}</div>
+    <p>${r?`<strong>${(100*r.searches/r.total).toLocaleString(locale,{maximumFractionDigits:2})}%</strong> · ${fmt(r.searches)} ${tr('of')} ${fmt(r.total)} ${tr('impressions_in_period_manual_data')}`:tr("the_public_api_does_not_provide_impression")}</p></section>
+    ${conversationPanel(v)}`
+}
+function conversationPanel(v){
+  const groups=new Map()
+  for(const m of data.messages||[]){
+    if(!groups.has(m.root))groups.set(m.root,{replies:[]})
+    const group=groups.get(m.root)
+    if(m.parent)group.replies.push(m)
+    else group.main=m
+  }
+  const message=m=>`<div class="message"><span class="initial" aria-hidden="true">${esc(Array.from((m.author||'?').replace(/^@/,''))[0]?.toUpperCase())}</span>
+    <div><strong>${esc(m.author||tr("unknown_author"))}</strong> <small>${date(m.published)} · ${m.published.slice(11,16)}</small>
+      <p>${esc(m.content)}</p></div></div>`
+  const rows=Array.from(groups.values()).map(({main,replies})=>`<article class="conversation">
+    ${main?message(main):`<small>${tr('original_comment_unavailable')}</small>`}
+    ${replies.length?`<details data-thread="${esc(replies[0].root)}"><summary>${icon('ChevronDown')}${replies.length} ${replies.length===1?tr("reply"):tr("replies")}</summary>
+      <div class="answers">${replies.map(message).join('')}</div></details>`:''}</article>`).join('')
+  return `<section class="card panel conversation-panel"><div class="between"><h2>${tr('saved_comments')}</h2>
+    ${Array.from(groups.values()).some(g=>g.replies.length)?`<button class="link" data-action="replies">${tr('expand_replies')}</button>`:''}</div>
+    <p>${tr('up_to_100_recently_active_threads_replies')}</p>
+    ${v.comment_error?`<p class="danger">${esc(v.comment_error)}</p>`:''}
+    <div class="threads">${rows||`<p>${v.paused?tr("tracking_paused"):v.comment_due?tr("comment_collection_pending"):tr("no_comments_available")}</p>`}</div></section>`
+}
+function reachForm(){
+  dialog(tr("thumbnail_impressions"),`<p>${date(data.start)} ${tr('to')} ${date(data.end)} · ${tr('use_impressions_from_the_same_period_exclu')}</p>`+
+    field('total',tr("total_across_sources"),'number',`min="1" value="${data.reach?.total??''}"`)+field('searches',tr("impressions_in_youtube_search"),'number',`min="0" value="${data.reach?.searches??''}"`),tr("save_and_calculate"),async v=>{
+      await api('videos/'+data.video+'/reach','POST',{start:data.start,end:data.end,total:+v.total,searches:+v.searches})
+      await load()
+    })
+}
+function updateComparison(){
+  const button=$('[data-action="compare"]')
+  if(!button)return
+  button.disabled=chosen.size<2
+  button.innerHTML=icon('ChartNoAxesCombined')+`${tr('compare')} (${chosen.size}/4)`
+}
+const durationLabels={0:tr("disabled"),1:tr("24_hours"),7:tr("7_days"),15:tr("15_days"),30:tr("1_month_30_days")}
+function launchPanel(){
+  if(data.demo)return ''
+  const c=channel()
+  return `<section class="card panel"><div class="between"><div><h2>${tr('new_releases')} · ${durationLabels[c.launch_days]}</h2>
+    <p>${c.launch_days?tr("hourly_checks_from_each_video_s_publicatio"):tr("new_videos_follow_only_the_channel_rule")}</p></div>
+    ${btn('launch',tr("edit_duration"),'CalendarClock','compact',c.id)}</div></section>`
+}
+function launchForm(id){
+  const c=data.channels.find(c=>c.id===id)
+  dialog(tr("track_new_releases"),`<p>${esc(c.title)} · ${tr('check_for_new_videos_every_hour')}</p>
+    <label class="field">${tr('duration_from_publication')}<select class="select" name="days">
+    ${Object.entries(durationLabels).map(([n,t])=>`<option value="${n}" ${+n===c.launch_days?'selected':''}>${t}</option>`).join('')}</select></label>
+    <p>${tr('applies_to_active_and_future_releases_trac')}</p>
+    <p>${tr('disabling_ends_active_windows_channel_rule')}</p>`,
+    tr("save_duration"),async x=>{
+      await api('channels/'+id,'PATCH',{launch_days:+x.days})
+      await load();notify(tr("release_rule_updated"))
+    })
+}
+function variants(){
+  const versions=data.variants||[], total=versions.reduce((sum,a)=>sum+a.hits,0)
+  return `<section class="card panel"><div class="between"><h2>${tr('thumbnail_history')}</h2>
+    <small>${fmt(total)} ${tr('observations_in_period')}</small></div>
+    <p>${tr('frequency_in_youtrack_checks_youtube_measu')}</p>
+    <div class="variants">${versions.map((a,i)=>`<div>
+      <img loading="lazy" alt="${tr('thumbnail')} ${i+1}" src="/api/thumbnail/${a.id}">
+      <div class="between"><strong>${tr('version')} ${i+1}</strong><b>${(100*a.hits/total).toLocaleString(locale,{maximumFractionDigits:1})}%</b></div>
+      <progress aria-label="${tr('frequency')}" value="${a.hits}" max="${total}"></progress>
+      <p>${fmt(a.hits)} ${tr('of')} ${fmt(total)} ${tr('checks')}</p>
+      <small>${tr('first')} · ${stamp(a.first)}<br>${tr('last')} · ${stamp(a.last)}</small>
+    </div>`).join('')||`<small>${tr('no_images_in_this_period_comparison_begins')}</small>`}</div></section>`
+}
+async function backup(b){
+  b.disabled=true
+  try{
+    notify(tr("creating_and_verifying_backup"))
+    const res=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+    if(!res.ok)throw Error(tr("backup_failed"))
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(await res.blob())
+    a.download=res.headers.get('Content-Disposition')?.match(/youtrack-[0-9-]+\.dump/)?.[0]||'youtrack.dump'
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    notify(tr("backup_created_and_verified"))
+  }finally{b.disabled=false}
+}
+function compare(){
+  const rows=data.videos.filter(v=>chosen.has(v.id))
+  if(rows.length<2)return notify(tr("select_2_4_videos_with_data_in_this_period"))
+  const params=new URLSearchParams({channel:data.channel,start:data.start,end:data.end})
+  for(const v of rows)params.append('id',v.id)
+  modal.innerHTML=`<div class="comparison"><div class="between"><h2>${tr('compare_videos')}</h2>${ibtn('close','X',tr("close"))}</div>
+    <p>${tr('last_snapshot_from')} ${date(data.start)} ${tr('to')} ${date(data.end)}</p>
+    <div class="matrix"><table><thead><tr><th>${tr('video')}</th>${rows.map(v=>`<th>${v.image?`<img src="${v.thumbnail_id?`/api/thumbnail/${v.thumbnail_id}`:esc(v.image)}" alt="">`:''}${esc(v.title)}</th>`).join('')}</tr></thead>
+    <tbody><tr><td>${tr('published')}</td>${rows.map(v=>`<td>${date(v.published)}</td>`).join('')}</tr>
+    <tr><td>${tr('snapshot')}</td>${rows.map(v=>`<td>${stamp(v.at)}</td>`).join('')}</tr>
+    ${['views','likes','comments'].map(k=>`<tr><td>${data.labels[k]}</td>${rows.map(v=>`<td><strong>${fmt(v[k])}</strong>
+      <progress aria-label="${data.labels[k]}" value="${v[k]||0}" max="${Math.max(1,...rows.map(x=>x[k]||0))}"></progress></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="export-links inline"><strong>${tr('export_comparison')}</strong>${Object.entries(formats).map(([fmt,[label,i]])=>`<a class="btn compact" download href="/api/compare/${fmt}?${params}">${icon(i)}${label}</a>`).join('')}</div></div>`
+  modal.showModal()
+}
+function socialPanel(){
+  const top=data.videos.filter(v=>v.views!=null).slice(0,10)
+  modal.innerHTML=`<div class="social"><div class="between"><h2>${tr('youtube_top_10')} · Social Blade</h2>${ibtn('close','X',tr("close"))}</div>
+    <p>${tr('manual_check_find_the_title_in_the_channel')}</p>
+    <form class="form"><div class="matrix"><table><thead><tr><th>${tr('video')}</th><th>${tr('youtube_views')}</th><th>${tr('social_blade_views')}</th><th>${tr('check')}</th></tr></thead>
+    <tbody>${top.map((v,i)=>`<tr><td>${i+1}. ${esc(v.title)}<br><small>${esc(v.id)}</small></td><td>${fmt(v.views)}</td>
+    <td><input class="input" aria-label="${tr('external_views_for_video')} ${i+1}" type="number" min="0" step="1" name="${esc(v.id)}" value="${v.social_views??''}" placeholder="${tr('no_record')}">${v.social_views!=null?`<small>${tr('recorded_on')} ${stamp(v.social_at)}</small>`:''}</td>
+    <td>${ibtn('lookup','ExternalLink',tr("look_up_on_social_blade"),v.id)}</td></tr>`).join('')}</tbody></table></div>
+    <p role="status"></p><button class="btn btn_act">${tr('save_values')}</button></form></div>`
+  modal.showModal()
+  cooldown()
+  const form=modal.querySelector('form')
+  form.onsubmit=async e=>{
+    e.preventDefault()
+    const fields=new FormData(form)
+    try{
+      for(const v of top){
+        const value=fields.get(v.id)
+        if(value!==String(v.social_views??''))await api('videos/'+v.id,'PATCH',{channel:data.channel,social_views:value===''?null:Number(value)})
+      }
+      modal.close();await load();notify(tr("manual_values_saved"))
+    }catch(error){form.querySelector('[role=status]').textContent=error.message}
+  }
+}
+function cooldown(){
+  if(!modal.open||!modal.querySelector('.social'))return
+  const seconds=Math.ceil((Number(localStorage.getItem('socialNext'))-Date.now())/1000)
+  modal.querySelectorAll('[data-action=lookup]').forEach(b=>b.disabled=seconds>0)
+  modal.querySelector('[role=status]').textContent=seconds>0?`${tr('next_check_in')} ${seconds} s`:''
+  if(seconds>0)setTimeout(cooldown,1000)
+}
+function lookup(id){
+  if(Number(localStorage.getItem('socialNext'))>Date.now())return cooldown()
+  const c=channel(), v=data.videos.find(v=>v.id===id)
+  const path=c.handle?.startsWith('@')?'handle/'+encodeURIComponent(c.handle.slice(1)):'channel/'+encodeURIComponent(c.id)
+  window.open('https://socialblade.com/youtube/'+path+'/videos#:~:text='+encodeURIComponent(v.title),'_blank','noopener,noreferrer')
+  localStorage.setItem('socialNext',Date.now()+60000)
+  cooldown()
+}

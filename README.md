@@ -1,0 +1,23 @@
+# YouTrack
+
+A local YouTube dashboard built with Flask, PostgreSQL and AiraKit. Track channels and new uploads, compare up to four videos, review comment threads and export PDF, Excel or PNG reports.
+
+## Run locally
+
+Install Docker Compose. For a fresh installation, copy `.env.example` to `.env` and set a unique `POSTGRES_PASSWORD` before creating the database. Keep the existing file when upgrading.
+
+```sh
+docker compose up -d --build
+```
+
+Open [the dashboard](http://127.0.0.1:8740). Explore the demo or enable [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) and enter a restricted API key in Settings. Add a channel handle or video URL. Choose Portuguese, English, Spanish or French in Settings.
+
+The dashboard refreshes when PostgreSQL commits new snapshots. This does not change the YouTube polling interval. UI translations live in [interface.json](app/static/interface.json).
+
+## Data and backups
+
+- Keep Docker running for scheduled checks. Public snapshots expire after 28 days. Thumbnail frequency measures local observations, not viewer impressions. Social Blade checks are manual.
+- Download a PostgreSQL dump from Settings or use the daily 03:00 backup in `backups/` (default time zone `America/Sao_Paulo`). The API key is stored separately.
+- Intended for private localhost use. Never commit secrets, backups or exports.
+
+Run tests with `docker compose exec -T web python -m unittest discover -s tests -v`. See [third-party notices](THIRD_PARTY.md).

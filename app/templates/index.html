@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>YouTrack</title>
+  <link rel="icon" href="/static/brand.svg">
+  <link rel="stylesheet" href="/static/airakit/tokens.css">
+  <link rel="stylesheet" href="/static/airakit/base.css">
+  <link rel="stylesheet" href="/static/airakit/components.css">
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <script src="/static/airakit/main.js" defer></script>
+  <script src="/static/dashboard.js" type="module"></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <a href="#overview" class="brand"><img width="35" height="35" alt="" src="/static/brand.svg">YouTrack</a>
+    <nav id="nav"></nav>
+    <div id="asideFoot"></div>
+  </aside>
+  <div class="shade" data-action="closeMenu"></div>
+  <main class="main-cont">
+    <header id="bar"></header>
+    <div id="content" aria-live="polite"><div class="loading">…</div></div>
+  </main>
+  <dialog id="modal"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

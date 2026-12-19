@@ -1,0 +1,61 @@
+name: youtrack
+x-db: &db
+  POSTGRES_USER: youtrack
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-youtrack_local}
+  POSTGRES_DB: youtrack
+  TZ: ${APP_TZ:-America/Sao_Paulo}
+
+x-app: &app
+  build: .
+  image: youtrack-local:1
+  environment:
+    <<: *db
+    PGHOST: db
+    YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+    KEY_FILE: /config/youtube.key
+    RECENT_VIDEOS: ${RECENT_VIDEOS:-12}
+  volumes:
+    - config:/config
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment: *db
+    restart: unless-stopped
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U youtrack -d youtrack"]
+      interval: 4s
+      timeout: 4s
+      retries: 15
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:${APP_PORT:-8740}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+  backup:
+    image: postgres:17-alpine
+    environment: *db
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    volumes:
+      - ./backups:/backups
+      - ./ops:/ops:ro
+    entrypoint: ["/bin/sh", "/ops/cron.sh"]
+volumes:
+  config:
+  postgres:

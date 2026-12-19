@@ -1,0 +1,1832 @@
+{
+  "interface_language": {
+    "pt": "Idioma da interface",
+    "en": "Interface language",
+    "es": "Idioma de la interfaz",
+    "fr": "Langue de l’interface"
+  },
+  "overview": {
+    "pt": "Visão geral",
+    "en": "Overview",
+    "es": "Resumen",
+    "fr": "Vue d’ensemble"
+  },
+  "channels": {
+    "pt": "Canais",
+    "en": "Channels",
+    "es": "Canales",
+    "fr": "Chaînes"
+  },
+  "videos": {
+    "pt": "Vídeos",
+    "en": "Videos",
+    "es": "Vídeos",
+    "fr": "Vidéos"
+  },
+  "reports": {
+    "pt": "Relatórios",
+    "en": "Reports",
+    "es": "Informes",
+    "fr": "Rapports"
+  },
+  "snapshots": {
+    "pt": "Coletas",
+    "en": "Snapshots",
+    "es": "Capturas",
+    "fr": "Relevés"
+  },
+  "settings": {
+    "pt": "Configurações",
+    "en": "Settings",
+    "es": "Configuración",
+    "fr": "Paramètres"
+  },
+  "main": {
+    "pt": "Principal",
+    "en": "Main",
+    "es": "Principal",
+    "fr": "Principal"
+  },
+  "system": {
+    "pt": "Sistema",
+    "en": "System",
+    "es": "Sistema",
+    "fr": "Système"
+  },
+  "demo_mode": {
+    "pt": "Modo demonstração",
+    "en": "Demo mode",
+    "es": "Modo de demostración",
+    "fr": "Mode démo"
+  },
+  "explore_the_dashboard_with_sample_data": {
+    "pt": "Explore o painel com dados de exemplo.",
+    "en": "Explore the dashboard with sample data.",
+    "es": "Explora el panel con datos de ejemplo.",
+    "fr": "Explorez le tableau de bord avec des exemples."
+  },
+  "connect_youtube": {
+    "pt": "Conectar YouTube",
+    "en": "Connect YouTube",
+    "es": "Conectar YouTube",
+    "fr": "Connecter YouTube"
+  },
+  "local_server": {
+    "pt": "Servidor local",
+    "en": "Local server",
+    "es": "Servidor local",
+    "fr": "Serveur local"
+  },
+  "open_menu": {
+    "pt": "Abrir menu",
+    "en": "Open menu",
+    "es": "Abrir menú",
+    "fr": "Ouvrir le menu"
+  },
+  "add_channel": {
+    "pt": "Adicionar canal",
+    "en": "Add channel",
+    "es": "Añadir canal",
+    "fr": "Ajouter une chaîne"
+  },
+  "last_snapshot": {
+    "pt": "Última coleta",
+    "en": "Last snapshot",
+    "es": "Última captura",
+    "fr": "Dernier relevé"
+  },
+  "collect_now": {
+    "pt": "Coletar agora",
+    "en": "Collect now",
+    "es": "Actualizar ahora",
+    "fr": "Actualiser"
+  },
+  "toggle_theme": {
+    "pt": "Alternar tema",
+    "en": "Toggle theme",
+    "es": "Cambiar tema",
+    "fr": "Changer de thème"
+  },
+  "server_settings": {
+    "pt": "Configurações do servidor",
+    "en": "Server settings",
+    "es": "Configuración del servidor",
+    "fr": "Paramètres du serveur"
+  },
+  "today": {
+    "pt": "Hoje",
+    "en": "Today",
+    "es": "Hoy",
+    "fr": "Aujourd’hui"
+  },
+  "last_7_days": {
+    "pt": "Últimos 7 dias",
+    "en": "Last 7 days",
+    "es": "Últimos 7 días",
+    "fr": "7 derniers jours"
+  },
+  "last_14_days": {
+    "pt": "Últimos 14 dias",
+    "en": "Last 14 days",
+    "es": "Últimos 14 días",
+    "fr": "14 derniers jours"
+  },
+  "last_28_days": {
+    "pt": "Últimos 28 dias",
+    "en": "Last 28 days",
+    "es": "Últimos 28 días",
+    "fr": "28 derniers jours"
+  },
+  "custom_range": {
+    "pt": "Personalizar",
+    "en": "Custom range",
+    "es": "Personalizar",
+    "fr": "Personnaliser"
+  },
+  "add_video": {
+    "pt": "Adicionar vídeo",
+    "en": "Add video",
+    "es": "Añadir vídeo",
+    "fr": "Ajouter une vidéo"
+  },
+  "export": {
+    "pt": "Exportar",
+    "en": "Export",
+    "es": "Exportar",
+    "fr": "Exporter"
+  },
+  "unavailable": {
+    "pt": "Indisponível",
+    "en": "Unavailable",
+    "es": "No disponible",
+    "fr": "Indisponible"
+  },
+  "first_snapshot": {
+    "pt": "Primeira coleta",
+    "en": "First snapshot",
+    "es": "Primera captura",
+    "fr": "Premier relevé"
+  },
+  "start_of_period": {
+    "pt": "Início do período",
+    "en": "Start of period",
+    "es": "Inicio del período",
+    "fr": "Début de période"
+  },
+  "in_period": {
+    "pt": "no período",
+    "en": "in period",
+    "es": "en el período",
+    "fr": "sur la période"
+  },
+  "channel_performance": {
+    "pt": "Desempenho do canal",
+    "en": "Channel performance",
+    "es": "Rendimiento del canal",
+    "fr": "Performances de la chaîne"
+  },
+  "video_performance": {
+    "pt": "Desempenho do vídeo",
+    "en": "Video performance",
+    "es": "Rendimiento del vídeo",
+    "fr": "Performances de la vidéo"
+  },
+  "current_period": {
+    "pt": "Período atual",
+    "en": "Current period",
+    "es": "Período actual",
+    "fr": "Période actuelle"
+  },
+  "previous_period": {
+    "pt": "Período anterior",
+    "en": "Previous period",
+    "es": "Período anterior",
+    "fr": "Période précédente"
+  },
+  "previous": {
+    "pt": "Anterior",
+    "en": "Previous",
+    "es": "Anterior",
+    "fr": "Précédent"
+  },
+  "show_on_chart": {
+    "pt": "Ver no gráfico",
+    "en": "Show on chart",
+    "es": "Ver en el gráfico",
+    "fr": "Afficher sur le graphique"
+  },
+  "use_the_arrow_keys_to_inspect_values": {
+    "pt": "Use as setas para consultar os valores.",
+    "en": "Use the arrow keys to inspect values.",
+    "es": "Usa las flechas para consultar los valores.",
+    "fr": "Utilisez les flèches pour lire les valeurs."
+  },
+  "no_data_for_this_metric_in_this_period": {
+    "pt": "Nenhum valor disponível para esta métrica no período.",
+    "en": "No data for this metric in this period.",
+    "es": "No hay datos de esta métrica en este período.",
+    "fr": "Aucune donnée pour cet indicateur sur cette période."
+  },
+  "by_hour": {
+    "pt": "por hora",
+    "en": "by hour",
+    "es": "por hora",
+    "fr": "par heure"
+  },
+  "by_day": {
+    "pt": "por dia",
+    "en": "by day",
+    "es": "por día",
+    "fr": "par jour"
+  },
+  "hourly": {
+    "pt": "A cada hora",
+    "en": "Hourly",
+    "es": "Cada hora",
+    "fr": "Toutes les heures"
+  },
+  "daily": {
+    "pt": "Todos os dias",
+    "en": "Daily",
+    "es": "Cada día",
+    "fr": "Tous les jours"
+  },
+  "every": {
+    "pt": "A cada",
+    "en": "Every",
+    "es": "Cada",
+    "fr": "Tous les"
+  },
+  "hours": {
+    "pt": "horas",
+    "en": "hours",
+    "es": "horas",
+    "fr": "heures"
+  },
+  "days": {
+    "pt": "dias",
+    "en": "days",
+    "es": "días",
+    "fr": "jours"
+  },
+  "now": {
+    "pt": "agora",
+    "en": "now",
+    "es": "ahora",
+    "fr": "maintenant"
+  },
+  "summary_with_charts_and_tables": {
+    "pt": "Resumo com gráficos e tabelas",
+    "en": "Summary with charts and tables",
+    "es": "Resumen con gráficos y tablas",
+    "fr": "Résumé avec graphiques et tableaux"
+  },
+  "all_snapshots_in_the_period": {
+    "pt": "Todas as coletas do período",
+    "en": "All snapshots in the period",
+    "es": "Todas las capturas del período",
+    "fr": "Tous les relevés de la période"
+  },
+  "image_png": {
+    "pt": "Imagem (PNG)",
+    "en": "Image (PNG)",
+    "es": "Imagen (PNG)",
+    "fr": "Image (PNG)"
+  },
+  "high_resolution_visual_summary": {
+    "pt": "Resumo visual em alta resolução",
+    "en": "High-resolution visual summary",
+    "es": "Resumen visual en alta resolución",
+    "fr": "Résumé visuel haute résolution"
+  },
+  "retry": {
+    "pt": "Tentar novamente",
+    "en": "Retry",
+    "es": "Reintentar",
+    "fr": "Réessayer"
+  },
+  "operation_failed_check_the_server": {
+    "pt": "Não foi possível concluir a operação. Verifique o servidor.",
+    "en": "Operation failed. Check the server.",
+    "es": "No se pudo completar la operación. Comprueba el servidor.",
+    "fr": "Échec de l’opération. Vérifiez le serveur."
+  },
+  "select_to_compare": {
+    "pt": "Selecionar para comparar",
+    "en": "Select to compare",
+    "es": "Seleccionar para comparar",
+    "fr": "Sélectionner pour comparer"
+  },
+  "compare": {
+    "pt": "Comparar",
+    "en": "Compare",
+    "es": "Comparar",
+    "fr": "Comparer"
+  },
+  "track_video": {
+    "pt": "Monitorar vídeo",
+    "en": "Track video",
+    "es": "Monitorizar vídeo",
+    "fr": "Suivre la vidéo"
+  },
+  "view_performance": {
+    "pt": "Ver desempenho",
+    "en": "View performance",
+    "es": "Ver rendimiento",
+    "fr": "Voir les performances"
+  },
+  "no_videos_found_in_this_period": {
+    "pt": "Nenhum vídeo encontrado no período.",
+    "en": "No videos found in this period.",
+    "es": "No hay vídeos en este período.",
+    "fr": "Aucune vidéo sur cette période."
+  },
+  "video": {
+    "pt": "Vídeo",
+    "en": "Video",
+    "es": "Vídeo",
+    "fr": "Vidéo"
+  },
+  "views": {
+    "pt": "Visualizações",
+    "en": "Views",
+    "es": "Visualizaciones",
+    "fr": "Vues"
+  },
+  "likes": {
+    "pt": "Curtidas",
+    "en": "Likes",
+    "es": "Me gusta",
+    "fr": "J’aime"
+  },
+  "comments": {
+    "pt": "Comentários",
+    "en": "Comments",
+    "es": "Comentarios",
+    "fr": "Commentaires"
+  },
+  "subscribers": {
+    "pt": "Inscritos",
+    "en": "Subscribers",
+    "es": "Suscriptores",
+    "fr": "Abonnés"
+  },
+  "published_videos": {
+    "pt": "Vídeos publicados",
+    "en": "Published videos",
+    "es": "Vídeos publicados",
+    "fr": "Vidéos publiées"
+  },
+  "channel_videos": {
+    "pt": "Vídeos do canal",
+    "en": "Channel videos",
+    "es": "Vídeos del canal",
+    "fr": "Vidéos de la chaîne"
+  },
+  "top_10_by_views": {
+    "pt": "Top 10 por visualizações",
+    "en": "Top 10 by views",
+    "es": "Top 10 por visualizaciones",
+    "fr": "Top 10 par vues"
+  },
+  "search_videos": {
+    "pt": "Buscar vídeo",
+    "en": "Search videos",
+    "es": "Buscar vídeo",
+    "fr": "Rechercher une vidéo"
+  },
+  "view_all": {
+    "pt": "Ver todos",
+    "en": "View all",
+    "es": "Ver todos",
+    "fr": "Tout voir"
+  },
+  "trend": {
+    "pt": "Evolução",
+    "en": "Trend",
+    "es": "Evolución",
+    "fr": "Évolution"
+  },
+  "show_more": {
+    "pt": "Mostrar mais",
+    "en": "Show more",
+    "es": "Mostrar más",
+    "fr": "Afficher plus"
+  },
+  "video_snapshots": {
+    "pt": "Leituras do vídeo",
+    "en": "Video snapshots",
+    "es": "Capturas del vídeo",
+    "fr": "Relevés de la vidéo"
+  },
+  "channel_snapshots": {
+    "pt": "Leituras do canal",
+    "en": "Channel snapshots",
+    "es": "Capturas del canal",
+    "fr": "Relevés de la chaîne"
+  },
+  "latest_100_of": {
+    "pt": "100 mais recentes de",
+    "en": "Latest 100 of",
+    "es": "100 más recientes de",
+    "fr": "100 derniers sur"
+  },
+  "date_and_time": {
+    "pt": "Data e hora",
+    "en": "Date and time",
+    "es": "Fecha y hora",
+    "fr": "Date et heure"
+  },
+  "include_comments_and_replies": {
+    "pt": "Incluir comentários e respostas",
+    "en": "Include comments and replies",
+    "es": "Incluir comentarios y respuestas",
+    "fr": "Inclure commentaires et réponses"
+  },
+  "all_saved_messages": {
+    "pt": "Todas as mensagens salvas",
+    "en": "All saved messages",
+    "es": "Todos los mensajes guardados",
+    "fr": "Tous les messages enregistrés"
+  },
+  "for_this_video": {
+    "pt": "deste vídeo",
+    "en": "for this video",
+    "es": "de este vídeo",
+    "fr": "de cette vidéo"
+  },
+  "for_videos_tracked_in_this_period": {
+    "pt": "dos vídeos com leitura no período",
+    "en": "for videos tracked in this period",
+    "es": "de los vídeos registrados en el período",
+    "fr": "des vidéos suivies sur cette période"
+  },
+  "for_png_the_zip_includes_a_spreadsheet": {
+    "pt": "Para PNG, o ZIP inclui a planilha.",
+    "en": "For PNG, the ZIP includes a spreadsheet.",
+    "es": "Para PNG, el ZIP incluye la hoja de cálculo.",
+    "fr": "Pour le PNG, le ZIP inclut le tableur."
+  },
+  "export_report": {
+    "pt": "Exportar relatório",
+    "en": "Export report",
+    "es": "Exportar informe",
+    "fr": "Exporter le rapport"
+  },
+  "snapshots_alt": {
+    "pt": "coletas",
+    "en": "snapshots",
+    "es": "capturas",
+    "fr": "relevés"
+  },
+  "download": {
+    "pt": "Baixar",
+    "en": "Download",
+    "es": "Descargar",
+    "fr": "Télécharger"
+  },
+  "tracked_channels": {
+    "pt": "Canais monitorados",
+    "en": "Tracked channels",
+    "es": "Canales monitorizados",
+    "fr": "Chaînes suivies"
+  },
+  "videos_inherit_the_channel_schedule_by_def": {
+    "pt": "A frequência de cada canal também vale para seus vídeos.",
+    "en": "Videos inherit the channel schedule by default.",
+    "es": "Los vídeos siguen la frecuencia del canal por defecto.",
+    "fr": "Les vidéos suivent par défaut la fréquence de la chaîne."
+  },
+  "next_snapshot": {
+    "pt": "Próxima coleta",
+    "en": "Next snapshot",
+    "es": "Próxima captura",
+    "fr": "Prochain relevé"
+  },
+  "edit_interval": {
+    "pt": "Editar intervalo",
+    "en": "Edit interval",
+    "es": "Editar intervalo",
+    "fr": "Modifier la fréquence"
+  },
+  "remove_channel": {
+    "pt": "Remover canal",
+    "en": "Remove channel",
+    "es": "Eliminar canal",
+    "fr": "Supprimer la chaîne"
+  },
+  "snapshot_history": {
+    "pt": "Histórico de coletas",
+    "en": "Snapshot history",
+    "es": "Historial de capturas",
+    "fr": "Historique des relevés"
+  },
+  "up_to_100_entries_per_period": {
+    "pt": "Até 100 registros no período",
+    "en": "Up to 100 entries per period",
+    "es": "Hasta 100 registros por período",
+    "fr": "Jusqu’à 100 relevés par période"
+  },
+  "type": {
+    "pt": "Tipo",
+    "en": "Type",
+    "es": "Tipo",
+    "fr": "Type"
+  },
+  "status": {
+    "pt": "Status",
+    "en": "Status",
+    "es": "Estado",
+    "fr": "Statut"
+  },
+  "completed": {
+    "pt": "Concluída",
+    "en": "Completed",
+    "es": "Completada",
+    "fr": "Terminé"
+  },
+  "registration": {
+    "pt": "Cadastro",
+    "en": "Registration",
+    "es": "Registro",
+    "fr": "Inscription"
+  },
+  "automatic": {
+    "pt": "Automática",
+    "en": "Automatic",
+    "es": "Automática",
+    "fr": "Automatique"
+  },
+  "manual": {
+    "pt": "Manual",
+    "en": "Manual",
+    "es": "Manual",
+    "fr": "Manuel"
+  },
+  "youtube_connection": {
+    "pt": "Conexão com o YouTube",
+    "en": "YouTube connection",
+    "es": "Conexión con YouTube",
+    "fr": "Connexion à YouTube"
+  },
+  "key_managed_in_env": {
+    "pt": "Chave gerenciada pelo arquivo .env.",
+    "en": "Key managed in .env.",
+    "es": "Clave gestionada en .env.",
+    "fr": "Clé gérée dans .env."
+  },
+  "key_saved_on_the_local_server": {
+    "pt": "Chave salva no servidor local.",
+    "en": "Key saved on the local server.",
+    "es": "Clave guardada en el servidor local.",
+    "fr": "Clé enregistrée sur le serveur local."
+  },
+  "enter_your_key_to_start_collecting_public": {
+    "pt": "Insira sua chave para iniciar as coletas de dados públicos.",
+    "en": "Enter your key to start collecting public data.",
+    "es": "Introduce tu clave para recopilar datos públicos.",
+    "fr": "Saisissez votre clé pour collecter les données publiques."
+  },
+  "change_key": {
+    "pt": "Trocar chave",
+    "en": "Change key",
+    "es": "Cambiar clave",
+    "fr": "Changer la clé"
+  },
+  "set_api_key": {
+    "pt": "Configurar chave",
+    "en": "Set API key",
+    "es": "Configurar clave",
+    "fr": "Configurer la clé"
+  },
+  "data_and_privacy": {
+    "pt": "Dados e privacidade",
+    "en": "Data and privacy",
+    "es": "Datos y privacidad",
+    "fr": "Données et confidentialité"
+  },
+  "public_youtube_snapshots_stay_in_local_pos": {
+    "pt": "O servidor consulta canais e vídeos públicos do YouTube e guarda as leituras no PostgreSQL local por até 28 dias. A chave fica fora do banco. Para apagar o histórico de um canal, remova-o em Canais. As últimas duas cópias diárias podem conter esse histórico.",
+    "en": "Public YouTube snapshots stay in local PostgreSQL for up to 28 days. The key is separate. Remove a channel in Channels to erase its history. The last two daily backups may still contain it.",
+    "es": "Las capturas públicas se guardan en PostgreSQL local hasta 28 días. La clave se guarda aparte. Elimina un canal en Canales para borrar su historial. Las dos últimas copias pueden conservarlo.",
+    "fr": "Les relevés publics restent dans PostgreSQL local pendant 28 jours maximum. La clé est séparée. Supprimez une chaîne dans Chaînes pour effacer son historique. Les deux dernières sauvegardes peuvent encore le contenir."
+  },
+  "youtube_terms": {
+    "pt": "Termos do YouTube",
+    "en": "YouTube Terms",
+    "es": "Términos de YouTube",
+    "fr": "Conditions YouTube"
+  },
+  "google_privacy": {
+    "pt": "Privacidade do Google",
+    "en": "Google privacy",
+    "es": "Privacidad de Google",
+    "fr": "Confidentialité Google"
+  },
+  "time_zone": {
+    "pt": "Fuso horário",
+    "en": "Time zone",
+    "es": "Zona horaria",
+    "fr": "Fuseau horaire"
+  },
+  "videos_per_channel": {
+    "pt": "Vídeos por canal",
+    "en": "Videos per channel",
+    "es": "Vídeos por canal",
+    "fr": "Vidéos par chaîne"
+  },
+  "most_recent": {
+    "pt": "mais recentes",
+    "en": "most recent",
+    "es": "más recientes",
+    "fr": "plus récents"
+  },
+  "postgresql_backup": {
+    "pt": "Backup PostgreSQL",
+    "en": "PostgreSQL backup",
+    "es": "Copia de PostgreSQL",
+    "fr": "Sauvegarde PostgreSQL"
+  },
+  "daily_at_03_00_backups_folder": {
+    "pt": "Todos os dias às 03:00 · pasta backups",
+    "en": "Daily at 03:00 · backups folder",
+    "es": "Cada día a las 03:00 · carpeta backups",
+    "fr": "Tous les jours à 03:00 · dossier backups"
+  },
+  "includes_all_channels_comments_and_thumbna": {
+    "pt": "O download inclui o banco de todos os canais, com comentários e miniaturas. Guarde o arquivo em local privado.",
+    "en": "Includes all channels, comments and thumbnails. Keep this file private.",
+    "es": "Incluye todos los canales, comentarios y miniaturas. Guarda el archivo en privado.",
+    "fr": "Inclut toutes les chaînes, les commentaires et les miniatures. Gardez le fichier privé."
+  },
+  "download_backup": {
+    "pt": "Exportar backup",
+    "en": "Download backup",
+    "es": "Descargar copia",
+    "fr": "Télécharger la sauvegarde"
+  },
+  "appearance": {
+    "pt": "Aparência",
+    "en": "Appearance",
+    "es": "Apariencia",
+    "fr": "Apparence"
+  },
+  "add_your_first_channel": {
+    "pt": "Adicione seu primeiro canal",
+    "en": "Add your first channel",
+    "es": "Añade tu primer canal",
+    "fr": "Ajoutez votre première chaîne"
+  },
+  "paste_a_handle_or_youtube_link_to_save_you": {
+    "pt": "Cole um @nome ou link do YouTube para salvar a primeira coleta.",
+    "en": "Paste a handle or YouTube link to save your first snapshot.",
+    "es": "Pega un identificador o enlace de YouTube para la primera captura.",
+    "fr": "Collez un identifiant ou lien YouTube pour enregistrer le premier relevé."
+  },
+  "select_2_4_videos_this_does_not_change_tra": {
+    "pt": "Marque de 2 a 4 vídeos na lista. A seleção não altera o monitoramento.",
+    "en": "Select 2–4 videos. This does not change tracking.",
+    "es": "Elige de 2 a 4 vídeos. La selección no cambia el seguimiento.",
+    "fr": "Sélectionnez 2 à 4 vidéos sans modifier le suivi."
+  },
+  "use_each_video_s_gear_to_start_pause_or_ch": {
+    "pt": "Use a engrenagem de cada vídeo para ativar, pausar ou mudar o intervalo.",
+    "en": "Use each video’s gear to start, pause or change its interval.",
+    "es": "Usa el engranaje del vídeo para activar, pausar o cambiar el intervalo.",
+    "fr": "Utilisez la roue dentée pour activer, suspendre ou modifier le suivi."
+  },
+  "cancel": {
+    "pt": "Cancelar",
+    "en": "Cancel",
+    "es": "Cancelar",
+    "fr": "Annuler"
+  },
+  "tracking": {
+    "pt": "Monitoramento",
+    "en": "Tracking",
+    "es": "Seguimiento",
+    "fr": "Suivi"
+  },
+  "compare_videos": {
+    "pt": "Comparar vídeos",
+    "en": "Compare videos",
+    "es": "Comparar vídeos",
+    "fr": "Comparer les vidéos"
+  },
+  "watch_on_youtube": {
+    "pt": "Ver no YouTube",
+    "en": "Watch on YouTube",
+    "es": "Ver en YouTube",
+    "fr": "Voir sur YouTube"
+  },
+  "no_snapshots_in_this_period": {
+    "pt": "Sem coletas no período",
+    "en": "No snapshots in this period",
+    "es": "Sin capturas en este período",
+    "fr": "Aucun relevé sur cette période"
+  },
+  "choose_another_period_to_see_available_dat": {
+    "pt": "Selecione outro período para ver as leituras disponíveis.",
+    "en": "Choose another period to see available data.",
+    "es": "Elige otro período para ver los datos.",
+    "fr": "Choisissez une autre période pour voir les données."
+  },
+  "first_snapshot_saved_the_chart_shows_the_l": {
+    "pt": "Primeira leitura salva. O gráfico mostra o último registro de cada dia. Selecione um dia para ver os horários.",
+    "en": "First snapshot saved. The chart shows the last entry each day. Select one day for hourly data.",
+    "es": "Primera captura guardada. El gráfico muestra el último registro diario. Elige un día para ver las horas.",
+    "fr": "Premier relevé enregistré. Le graphique montre le dernier relevé quotidien. Choisissez un jour pour le détail horaire."
+  },
+  "demo_with_fictional_data": {
+    "pt": "Demonstração com dados fictícios.",
+    "en": "Demo with fictional data.",
+    "es": "Demostración con datos ficticios.",
+    "fr": "Démo avec données fictives."
+  },
+  "the_chart_shows_daily_values": {
+    "pt": "O gráfico mostra valores diários.",
+    "en": "The chart shows daily values.",
+    "es": "El gráfico muestra valores diarios.",
+    "fr": "Le graphique affiche les valeurs quotidiennes."
+  },
+  "cumulative_totals_last_snapshot_on": {
+    "pt": "Totais acumulados. Última leitura do período em",
+    "en": "Cumulative totals. Last snapshot on",
+    "es": "Totales acumulados. Última captura del período el",
+    "fr": "Totaux cumulés. Dernier relevé le"
+  },
+  "a_dash_indicates_missing_data": {
+    "pt": "O traço indica um valor indisponível.",
+    "en": "A dash indicates missing data.",
+    "es": "El guion indica un valor no disponible.",
+    "fr": "Un tiret indique une valeur indisponible."
+  },
+  "close": {
+    "pt": "Fechar",
+    "en": "Close",
+    "es": "Cerrar",
+    "fr": "Fermer"
+  },
+  "please_wait": {
+    "pt": "Aguarde…",
+    "en": "Please wait…",
+    "es": "Espera…",
+    "fr": "Patientez…"
+  },
+  "collection_interval": {
+    "pt": "Frequência de coleta",
+    "en": "Collection interval",
+    "es": "Frecuencia de captura",
+    "fr": "Fréquence de collecte"
+  },
+  "enable_youtube_data_api_v3_in": {
+    "pt": "Ative a YouTube Data API v3 no",
+    "en": "Enable YouTube Data API v3 in",
+    "es": "Activa YouTube Data API v3 en",
+    "fr": "Activez YouTube Data API v3 dans"
+  },
+  "and_create_an": {
+    "pt": "e crie uma",
+    "en": "and create an",
+    "es": "y crea una",
+    "fr": "et créez une"
+  },
+  "api_key": {
+    "pt": "chave de API",
+    "en": "API key",
+    "es": "clave de API",
+    "fr": "clé API"
+  },
+  "restricted_to_this_service": {
+    "pt": "restrita a esse serviço.",
+    "en": "restricted to this service.",
+    "es": "restringida a ese servicio.",
+    "fr": "limitée à ce service."
+  },
+  "api_key_alt": {
+    "pt": "Chave da API",
+    "en": "API key",
+    "es": "Clave de API",
+    "fr": "Clé API"
+  },
+  "paste_your_key": {
+    "pt": "Cole sua chave",
+    "en": "Paste your key",
+    "es": "Pega tu clave",
+    "fr": "Collez votre clé"
+  },
+  "the_server_checks_your_key_with_google_and": {
+    "pt": "O servidor verifica a chave com o Google e a guarda localmente. Ao continuar, você concorda com os",
+    "en": "The server checks your key with Google and stores it locally. By continuing, you agree to the",
+    "es": "El servidor verifica la clave con Google y la guarda localmente. Al continuar, aceptas los",
+    "fr": "Le serveur vérifie la clé auprès de Google et la stocke localement. En continuant, vous acceptez les"
+  },
+  "see_the": {
+    "pt": "Consulte a",
+    "en": "See the",
+    "es": "Consulta la",
+    "fr": "Consultez la"
+  },
+  "google_privacy_policy": {
+    "pt": "Política de Privacidade do Google",
+    "en": "Google Privacy Policy",
+    "es": "Política de privacidad de Google",
+    "fr": "Politique de confidentialité de Google"
+  },
+  "verify_and_save": {
+    "pt": "Verificar e salvar",
+    "en": "Verify and save",
+    "es": "Verificar y guardar",
+    "fr": "Vérifier et enregistrer"
+  },
+  "key_verified_and_saved": {
+    "pt": "Chave verificada e salva.",
+    "en": "Key verified and saved.",
+    "es": "Clave verificada y guardada.",
+    "fr": "Clé vérifiée et enregistrée."
+  },
+  "add_channel_or_video": {
+    "pt": "Adicionar canal ou vídeo",
+    "en": "Add channel or video",
+    "es": "Añadir canal o vídeo",
+    "fr": "Ajouter une chaîne ou vidéo"
+  },
+  "handle_id_or_youtube_link": {
+    "pt": "@nome, ID ou link do YouTube",
+    "en": "Handle, ID or YouTube link",
+    "es": "Usuario, ID o enlace de YouTube",
+    "fr": "Pseudo, ID ou lien YouTube"
+  },
+  "channel_or_https_youtu_be": {
+    "pt": "@canal ou https://youtu.be/…",
+    "en": "@channel or https://youtu.be/…",
+    "es": "@canal o https://youtu.be/…",
+    "fr": "@chaine ou https://youtu.be/…"
+  },
+  "adding_a_video_also_tracks_its_channel_exi": {
+    "pt": "Ao adicionar um vídeo, seu canal também será monitorado. Se já estiver cadastrado, manteremos o intervalo atual.",
+    "en": "Adding a video also tracks its channel. Existing intervals are preserved.",
+    "es": "Al añadir un vídeo se sigue también su canal. Se conserva el intervalo existente.",
+    "fr": "Ajouter une vidéo active aussi le suivi de sa chaîne. La fréquence existante est conservée."
+  },
+  "start_tracking": {
+    "pt": "Iniciar acompanhamento",
+    "en": "Start tracking",
+    "es": "Iniciar seguimiento",
+    "fr": "Démarrer le suivi"
+  },
+  "first_snapshot_saved_to_postgresql": {
+    "pt": "Primeira coleta salva no PostgreSQL.",
+    "en": "First snapshot saved to PostgreSQL.",
+    "es": "Primera captura guardada en PostgreSQL.",
+    "fr": "Premier relevé enregistré dans PostgreSQL."
+  },
+  "the_next_check_is_scheduled_from_the_last": {
+    "pt": "O próximo horário será calculado a partir da última leitura.",
+    "en": "The next check is scheduled from the last snapshot.",
+    "es": "El próximo horario se calcula desde la última captura.",
+    "fr": "Le prochain relevé est calculé à partir du dernier."
+  },
+  "save_interval": {
+    "pt": "Salvar intervalo",
+    "en": "Save interval",
+    "es": "Guardar intervalo",
+    "fr": "Enregistrer la fréquence"
+  },
+  "interval_updated": {
+    "pt": "Intervalo atualizado.",
+    "en": "Interval updated.",
+    "es": "Intervalo actualizado.",
+    "fr": "Fréquence modifiée."
+  },
+  "remove_channel_alt": {
+    "pt": "Remover canal?",
+    "en": "Remove channel?",
+    "es": "¿Eliminar canal?",
+    "fr": "Supprimer la chaîne ?"
+  },
+  "removing": {
+    "pt": "Ao remover",
+    "en": "Removing",
+    "es": "Al eliminar",
+    "fr": "La suppression de"
+  },
+  "will_delete_its_history_and_video_data_exi": {
+    "pt": ", o histórico desse canal e de seus vídeos será apagado do banco. Os backups existentes continuarão até a rotação diária.",
+    "en": " will delete its history and video data. Existing backups remain until daily rotation.",
+    "es": " se borrará su historial y el de sus vídeos. Las copias existentes se conservan hasta la rotación diaria.",
+    "fr": " effacera son historique et celui des vidéos. Les sauvegardes restent jusqu’à la rotation quotidienne."
+  },
+  "remove_channel_and_history": {
+    "pt": "Remover canal e histórico",
+    "en": "Remove channel and history",
+    "es": "Eliminar canal e historial",
+    "fr": "Supprimer chaîne et historique"
+  },
+  "channel_removed": {
+    "pt": "Canal removido.",
+    "en": "Channel removed.",
+    "es": "Canal eliminado.",
+    "fr": "Chaîne supprimée."
+  },
+  "custom_period": {
+    "pt": "Período personalizado",
+    "en": "Custom period",
+    "es": "Período personalizado",
+    "fr": "Période personnalisée"
+  },
+  "start": {
+    "pt": "Início",
+    "en": "Start",
+    "es": "Inicio",
+    "fr": "Début"
+  },
+  "end": {
+    "pt": "Fim",
+    "en": "End",
+    "es": "Fin",
+    "fr": "Fin"
+  },
+  "select_a_single_day_for_hourly_data": {
+    "pt": "Selecione um dia para ver as coletas por hora.",
+    "en": "Select a single day for hourly data.",
+    "es": "Elige un día para ver datos por hora.",
+    "fr": "Choisissez un jour pour le détail horaire."
+  },
+  "apply_range": {
+    "pt": "Aplicar período",
+    "en": "Apply range",
+    "es": "Aplicar período",
+    "fr": "Appliquer"
+  },
+  "start_date_must_precede_end_date": {
+    "pt": "A data inicial deve vir antes da data final.",
+    "en": "Start date must precede end date.",
+    "es": "La fecha inicial debe preceder a la final.",
+    "fr": "Le début doit précéder la fin."
+  },
+  "no_snapshots_to_export_for_this_period": {
+    "pt": "Sem coletas para exportar no período.",
+    "en": "No snapshots to export for this period.",
+    "es": "No hay capturas para exportar.",
+    "fr": "Aucun relevé à exporter."
+  },
+  "generating_report": {
+    "pt": "Gerando relatório…",
+    "en": "Generating report…",
+    "es": "Generando informe…",
+    "fr": "Création du rapport…"
+  },
+  "export_failed": {
+    "pt": "Não foi possível exportar.",
+    "en": "Export failed.",
+    "es": "Error al exportar.",
+    "fr": "Échec de l’export."
+  },
+  "report_ready": {
+    "pt": "Relatório gerado.",
+    "en": "Report ready.",
+    "es": "Informe generado.",
+    "fr": "Rapport prêt."
+  },
+  "choose_up_to_four_videos": {
+    "pt": "Selecione até quatro vídeos.",
+    "en": "Choose up to four videos.",
+    "es": "Elige hasta cuatro vídeos.",
+    "fr": "Sélectionnez quatre vidéos maximum."
+  },
+  "collapse_replies": {
+    "pt": "Recolher respostas",
+    "en": "Collapse replies",
+    "es": "Ocultar respuestas",
+    "fr": "Masquer les réponses"
+  },
+  "expand_replies": {
+    "pt": "Expandir respostas",
+    "en": "Expand replies",
+    "es": "Mostrar respuestas",
+    "fr": "Afficher les réponses"
+  },
+  "video_pinned_for_future_checks": {
+    "pt": "Vídeo fixado nas próximas coletas.",
+    "en": "Video pinned for future checks.",
+    "es": "Vídeo fijado para próximas capturas.",
+    "fr": "Vidéo épinglée pour les prochains relevés."
+  },
+  "video_unpinned": {
+    "pt": "Vídeo desafixado.",
+    "en": "Video unpinned.",
+    "es": "Vídeo desfijado.",
+    "fr": "Vidéo détachée."
+  },
+  "demo_refreshed_connect_youtube_to_save_rea": {
+    "pt": "Demonstração atualizada. Conecte o YouTube para salvar coletas reais.",
+    "en": "Demo refreshed. Connect YouTube to save real data.",
+    "es": "Demostración actualizada. Conecta YouTube para guardar datos reales.",
+    "fr": "Démo actualisée. Connectez YouTube pour enregistrer les données réelles."
+  },
+  "snapshot_saved_to_postgresql": {
+    "pt": "Coleta salva no PostgreSQL.",
+    "en": "Snapshot saved to PostgreSQL.",
+    "es": "Captura guardada en PostgreSQL.",
+    "fr": "Relevé enregistré dans PostgreSQL."
+  },
+  "all_videos": {
+    "pt": "Todos os vídeos",
+    "en": "All videos",
+    "es": "Todos los vídeos",
+    "fr": "Toutes les vidéos"
+  },
+  "selected_only": {
+    "pt": "Somente selecionados",
+    "en": "Selected only",
+    "es": "Solo seleccionados",
+    "fr": "Sélection uniquement"
+  },
+  "latest": {
+    "pt": "Últimos",
+    "en": "Latest",
+    "es": "Últimos",
+    "fr": "Derniers"
+  },
+  "and_pinned": {
+    "pt": "e fixados",
+    "en": "and pinned",
+    "es": "y fijados",
+    "fr": "et vidéos épinglées"
+  },
+  "channel_tracking": {
+    "pt": "Monitoramento do canal",
+    "en": "Channel tracking",
+    "es": "Seguimiento del canal",
+    "fr": "Suivi de la chaîne"
+  },
+  "included_videos": {
+    "pt": "Vídeos incluídos",
+    "en": "Included videos",
+    "es": "Vídeos incluidos",
+    "fr": "Vidéos incluses"
+  },
+  "all_public_videos": {
+    "pt": "Todos os vídeos públicos",
+    "en": "All public videos",
+    "es": "Todos los vídeos públicos",
+    "fr": "Toutes les vidéos publiques"
+  },
+  "latest_n_and_pinned": {
+    "pt": "Últimos N e fixados",
+    "en": "Latest N and pinned",
+    "es": "Últimos N y fijados",
+    "fr": "N dernières et vidéos épinglées"
+  },
+  "number_of_recent_videos": {
+    "pt": "Quantidade para Últimos N",
+    "en": "Number of recent videos",
+    "es": "Cantidad de vídeos recientes",
+    "fr": "Nombre de vidéos récentes"
+  },
+  "saving_starts_a_background_check_large_cha": {
+    "pt": "Salvar inicia uma coleta em segundo plano. Canais grandes usam mais cota. Vídeos pausados continuam pausados. Para selecionar um vídeo, use a engrenagem da lista ou adicione um link.",
+    "en": "Saving starts a background check. Large channels use more quota. Paused videos stay paused. Use the gear or add a link to select a video.",
+    "es": "Guardar inicia una captura en segundo plano. Los canales grandes usan más cuota. Los vídeos en pausa siguen pausados. Usa el engranaje o añade un enlace para elegir un vídeo.",
+    "fr": "Enregistrer lance la collecte en arrière-plan. Les grandes chaînes utilisent plus de quota. Les vidéos en pause le restent. Utilisez la roue dentée ou un lien pour choisir une vidéo."
+  },
+  "save_and_collect": {
+    "pt": "Salvar e coletar",
+    "en": "Save and collect",
+    "es": "Guardar y recopilar",
+    "fr": "Enregistrer et collecter"
+  },
+  "check_scheduled_the_list_will_refresh_auto": {
+    "pt": "Coleta agendada. A lista será atualizada automaticamente.",
+    "en": "Check scheduled. The list will refresh automatically.",
+    "es": "Captura programada. La lista se actualizará automáticamente.",
+    "fr": "Collecte programmée. La liste sera actualisée automatiquement."
+  },
+  "tracking_alt": {
+    "pt": "Acompanhamento",
+    "en": "Tracking",
+    "es": "Seguimiento",
+    "fr": "Suivi"
+  },
+  "enabled_keep_selected": {
+    "pt": "Ativado · manter selecionado",
+    "en": "Enabled · keep selected",
+    "es": "Activo · mantener seleccionado",
+    "fr": "Activé · garder la sélection"
+  },
+  "follow_channel_rule": {
+    "pt": "Seguir regra do canal",
+    "en": "Follow channel rule",
+    "es": "Seguir regla del canal",
+    "fr": "Suivre la règle de la chaîne"
+  },
+  "disabled": {
+    "pt": "Desativado",
+    "en": "Disabled",
+    "es": "Desactivado",
+    "fr": "Désactivé"
+  },
+  "individual_interval": {
+    "pt": "Intervalo individual",
+    "en": "Individual interval",
+    "es": "Intervalo individual",
+    "fr": "Fréquence individuelle"
+  },
+  "use_channel_interval": {
+    "pt": "Usar intervalo do canal",
+    "en": "Use channel interval",
+    "es": "Usar intervalo del canal",
+    "fr": "Fréquence de la chaîne"
+  },
+  "a_custom_interval_keeps_this_video_selecte": {
+    "pt": "Um intervalo próprio mantém o vídeo selecionado. Desativar suspende as próximas leituras e a busca de comentários.",
+    "en": "A custom interval keeps this video selected. Disabling pauses snapshots and comment checks.",
+    "es": "Un intervalo propio mantiene el vídeo seleccionado. Desactivar pausa las capturas y los comentarios.",
+    "fr": "Une fréquence spécifique garde la vidéo sélectionnée. La désactivation suspend les relevés et la collecte des commentaires."
+  },
+  "save": {
+    "pt": "Salvar",
+    "en": "Save",
+    "es": "Guardar",
+    "fr": "Enregistrer"
+  },
+  "tracking_updated": {
+    "pt": "Monitoramento atualizado.",
+    "en": "Tracking updated.",
+    "es": "Seguimiento actualizado.",
+    "fr": "Suivi mis à jour."
+  },
+  "tracking_ended": {
+    "pt": "Prazo encerrado",
+    "en": "Tracking ended",
+    "es": "Plazo vencido",
+    "fr": "Suivi terminé"
+  },
+  "paused": {
+    "pt": "Pausado",
+    "en": "Paused",
+    "es": "En pausa",
+    "fr": "En pause"
+  },
+  "new_release_until": {
+    "pt": "Lançamento até",
+    "en": "New release until",
+    "es": "Estreno hasta",
+    "fr": "Nouveauté jusqu’au"
+  },
+  "tracking_active": {
+    "pt": "Monitoramento ativo",
+    "en": "Tracking active",
+    "es": "Seguimiento activo",
+    "fr": "Suivi actif"
+  },
+  "channel_interval": {
+    "pt": "Intervalo do canal",
+    "en": "Channel interval",
+    "es": "Intervalo del canal",
+    "fr": "Fréquence de la chaîne"
+  },
+  "not_selected": {
+    "pt": "Fora da seleção",
+    "en": "Not selected",
+    "es": "Sin seleccionar",
+    "fr": "Hors sélection"
+  },
+  "youtube_search_impressions": {
+    "pt": "Impressões da Pesquisa do YouTube",
+    "en": "YouTube Search impressions",
+    "es": "Impresiones de la búsqueda de YouTube",
+    "fr": "Impressions dans la recherche YouTube"
+  },
+  "enter_impressions": {
+    "pt": "Informar impressões",
+    "en": "Enter impressions",
+    "es": "Introducir impresiones",
+    "fr": "Saisir les impressions"
+  },
+  "impressions_in_period_manual_data": {
+    "pt": "impressões no período · Dados manuais",
+    "en": "impressions in period · Manual data",
+    "es": "impresiones del período · Datos manuales",
+    "fr": "impressions sur la période · Saisie manuelle"
+  },
+  "the_public_api_does_not_provide_impression": {
+    "pt": "A API pública não fornece impressões por origem. Informe os números do canal para calcular a participação da pesquisa no período.",
+    "en": "The public API does not provide impressions by source. Enter channel data to calculate the search share.",
+    "es": "La API pública no ofrece impresiones por origen. Introduce datos del canal para calcular la proporción de búsqueda.",
+    "fr": "L’API publique ne donne pas les impressions par origine. Saisissez les données de la chaîne pour calculer la part de la recherche."
+  },
+  "unknown_author": {
+    "pt": "Sem autor",
+    "en": "Unknown author",
+    "es": "Sin autor",
+    "fr": "Auteur inconnu"
+  },
+  "original_comment_unavailable": {
+    "pt": "Comentário original indisponível",
+    "en": "Original comment unavailable",
+    "es": "Comentario original no disponible",
+    "fr": "Commentaire initial indisponible"
+  },
+  "reply": {
+    "pt": "resposta",
+    "en": "reply",
+    "es": "respuesta",
+    "fr": "réponse"
+  },
+  "replies": {
+    "pt": "respostas",
+    "en": "replies",
+    "es": "respuestas",
+    "fr": "réponses"
+  },
+  "saved_comments": {
+    "pt": "Comentários salvos",
+    "en": "Saved comments",
+    "es": "Comentarios guardados",
+    "fr": "Commentaires enregistrés"
+  },
+  "up_to_100_recently_active_threads_replies": {
+    "pt": "Até 100 conversas por atividade recente · Respostas em ordem cronológica",
+    "en": "Up to 100 recently active threads · Replies in chronological order",
+    "es": "Hasta 100 conversaciones recientes · Respuestas en orden cronológico",
+    "fr": "Jusqu’à 100 conversations récentes · Réponses par ordre chronologique"
+  },
+  "tracking_paused": {
+    "pt": "Monitoramento pausado.",
+    "en": "Tracking paused.",
+    "es": "Seguimiento en pausa.",
+    "fr": "Suivi suspendu."
+  },
+  "comment_collection_pending": {
+    "pt": "Coleta de comentários pendente.",
+    "en": "Comment collection pending.",
+    "es": "Comentarios pendientes de captura.",
+    "fr": "Collecte des commentaires en attente."
+  },
+  "no_comments_available": {
+    "pt": "Nenhum comentário disponível.",
+    "en": "No comments available.",
+    "es": "No hay comentarios disponibles.",
+    "fr": "Aucun commentaire disponible."
+  },
+  "thumbnail_impressions": {
+    "pt": "Impressões da miniatura",
+    "en": "Thumbnail impressions",
+    "es": "Impresiones de miniatura",
+    "fr": "Impressions de la miniature"
+  },
+  "use_impressions_from_the_same_period_exclu": {
+    "pt": "Use números de impressões do mesmo período, sem incluir cliques ou visualizações.",
+    "en": "Use impressions from the same period, excluding clicks and views.",
+    "es": "Usa impresiones del mismo período sin clics ni visualizaciones.",
+    "fr": "Indiquez les impressions de la même période, sans clics ni vues."
+  },
+  "total_across_sources": {
+    "pt": "Total em todas as origens",
+    "en": "Total across sources",
+    "es": "Total de todos los orígenes",
+    "fr": "Total toutes sources"
+  },
+  "impressions_in_youtube_search": {
+    "pt": "Impressões na Pesquisa do YouTube",
+    "en": "Impressions in YouTube Search",
+    "es": "Impresiones en la búsqueda de YouTube",
+    "fr": "Impressions dans la recherche YouTube"
+  },
+  "save_and_calculate": {
+    "pt": "Salvar e calcular",
+    "en": "Save and calculate",
+    "es": "Guardar y calcular",
+    "fr": "Enregistrer et calculer"
+  },
+  "1_month_30_days": {
+    "pt": "1 mês (30 dias)",
+    "en": "1 month (30 days)",
+    "es": "1 mes (30 días)",
+    "fr": "1 mois (30 jours)"
+  },
+  "new_releases": {
+    "pt": "Lançamentos",
+    "en": "New releases",
+    "es": "Estrenos",
+    "fr": "Nouveautés"
+  },
+  "hourly_checks_from_each_video_s_publicatio": {
+    "pt": "Busca e coleta a cada hora, a partir da publicação de um novo vídeo.",
+    "en": "Hourly checks from each video’s publication.",
+    "es": "Capturas cada hora desde la publicación.",
+    "fr": "Relevés horaires dès la publication."
+  },
+  "new_videos_follow_only_the_channel_rule": {
+    "pt": "Novos vídeos seguem apenas a regra geral do canal.",
+    "en": "New videos follow only the channel rule.",
+    "es": "Los vídeos nuevos siguen solo la regla del canal.",
+    "fr": "Les nouveautés suivent uniquement la règle de la chaîne."
+  },
+  "edit_duration": {
+    "pt": "Ajustar duração",
+    "en": "Edit duration",
+    "es": "Ajustar duración",
+    "fr": "Modifier la durée"
+  },
+  "track_new_releases": {
+    "pt": "Monitorar lançamentos",
+    "en": "Track new releases",
+    "es": "Seguir estrenos",
+    "fr": "Suivre les nouveautés"
+  },
+  "check_for_new_videos_every_hour": {
+    "pt": "Busca de vídeos novos a cada hora.",
+    "en": "Check for new videos every hour.",
+    "es": "Buscar nuevos vídeos cada hora.",
+    "fr": "Recherche horaire de nouvelles vidéos."
+  },
+  "duration_from_publication": {
+    "pt": "Duração a partir da publicação",
+    "en": "Duration from publication",
+    "es": "Duración desde la publicación",
+    "fr": "Durée après publication"
+  },
+  "applies_to_active_and_future_releases_trac": {
+    "pt": "O prazo vale para lançamentos em andamento e futuros. Ao final, o vídeo fica pausado. Use a engrenagem do vídeo para manter o acompanhamento sem prazo.",
+    "en": "Applies to active and future releases. Tracking pauses at the end. Use the video gear to keep tracking indefinitely.",
+    "es": "Se aplica a estrenos activos y futuros. El seguimiento se pausa al final. Usa el engranaje para seguir sin plazo.",
+    "fr": "Concerne les sorties actuelles et futures. Le suivi se termine à échéance. Utilisez la roue dentée pour prolonger le suivi."
+  },
+  "disabling_ends_active_windows_channel_rule": {
+    "pt": "Desativar encerra os prazos ativos. A seleção geral do canal continua valendo para futuras publicações.",
+    "en": "Disabling ends active windows. Channel rules still apply to future uploads.",
+    "es": "Desactivar finaliza los plazos activos. Las reglas del canal siguen vigentes para publicaciones futuras.",
+    "fr": "La désactivation met fin aux périodes actives. Les règles de la chaîne restent applicables aux futures publications."
+  },
+  "save_duration": {
+    "pt": "Salvar duração",
+    "en": "Save duration",
+    "es": "Guardar duración",
+    "fr": "Enregistrer la durée"
+  },
+  "release_rule_updated": {
+    "pt": "Regra de lançamentos atualizada.",
+    "en": "Release rule updated.",
+    "es": "Regla de estrenos actualizada.",
+    "fr": "Règle de suivi mise à jour."
+  },
+  "thumbnail_history": {
+    "pt": "Histórico de miniaturas",
+    "en": "Thumbnail history",
+    "es": "Historial de miniaturas",
+    "fr": "Historique des miniatures"
+  },
+  "observations_in_period": {
+    "pt": "observações no período",
+    "en": "observations in period",
+    "es": "observaciones del período",
+    "fr": "observations sur la période"
+  },
+  "frequency_in_youtrack_checks_youtube_measu": {
+    "pt": "Frequência nas consultas do YouTrack. As impressões dos espectadores são medidas separadamente pelo YouTube.",
+    "en": "Frequency in YouTrack checks. YouTube measures viewer impressions separately.",
+    "es": "Frecuencia en consultas de YouTrack. YouTube mide las impresiones de espectadores por separado.",
+    "fr": "Fréquence dans les relevés YouTrack. YouTube mesure séparément les impressions des spectateurs."
+  },
+  "thumbnail": {
+    "pt": "Miniatura",
+    "en": "Thumbnail",
+    "es": "Miniatura",
+    "fr": "Miniature"
+  },
+  "version": {
+    "pt": "Versão",
+    "en": "Version",
+    "es": "Versión",
+    "fr": "Version"
+  },
+  "frequency": {
+    "pt": "Frequência",
+    "en": "Frequency",
+    "es": "Frecuencia",
+    "fr": "Fréquence"
+  },
+  "checks": {
+    "pt": "consultas",
+    "en": "checks",
+    "es": "consultas",
+    "fr": "relevés"
+  },
+  "first": {
+    "pt": "Primeira",
+    "en": "First",
+    "es": "Primera",
+    "fr": "Première"
+  },
+  "last": {
+    "pt": "Última",
+    "en": "Last",
+    "es": "Última",
+    "fr": "Dernière"
+  },
+  "no_images_in_this_period_comparison_begins": {
+    "pt": "Sem imagens registradas no período. A comparação começa na primeira captura bem-sucedida.",
+    "en": "No images in this period. Comparison begins with the first successful capture.",
+    "es": "Sin imágenes en este período. La comparación empieza con la primera captura correcta.",
+    "fr": "Aucune image sur la période. La comparaison commence à la première capture réussie."
+  },
+  "creating_and_verifying_backup": {
+    "pt": "Gerando e verificando o backup…",
+    "en": "Creating and verifying backup…",
+    "es": "Creando y verificando la copia…",
+    "fr": "Création et vérification de la sauvegarde…"
+  },
+  "backup_failed": {
+    "pt": "Não foi possível gerar o backup.",
+    "en": "Backup failed.",
+    "es": "No se pudo crear la copia.",
+    "fr": "Échec de la sauvegarde."
+  },
+  "backup_created_and_verified": {
+    "pt": "Backup gerado e verificado.",
+    "en": "Backup created and verified.",
+    "es": "Copia creada y verificada.",
+    "fr": "Sauvegarde créée et vérifiée."
+  },
+  "select_2_4_videos_with_data_in_this_period": {
+    "pt": "Marque de 2 a 4 vídeos com leituras no período.",
+    "en": "Select 2–4 videos with data in this period.",
+    "es": "Elige entre 2 y 4 vídeos con datos del período.",
+    "fr": "Sélectionnez 2 à 4 vidéos avec des données sur la période."
+  },
+  "last_snapshot_from": {
+    "pt": "Última leitura de",
+    "en": "Last snapshot from",
+    "es": "Última captura del",
+    "fr": "Dernier relevé du"
+  },
+  "published": {
+    "pt": "Publicado",
+    "en": "Published",
+    "es": "Publicado",
+    "fr": "Publié"
+  },
+  "snapshot": {
+    "pt": "Coleta",
+    "en": "Snapshot",
+    "es": "Captura",
+    "fr": "Relevé"
+  },
+  "export_comparison": {
+    "pt": "Exportar comparação",
+    "en": "Export comparison",
+    "es": "Exportar comparación",
+    "fr": "Exporter la comparaison"
+  },
+  "youtube_top_10": {
+    "pt": "Top 10 do YouTube",
+    "en": "YouTube top 10",
+    "es": "Top 10 de YouTube",
+    "fr": "Top 10 YouTube"
+  },
+  "manual_check_find_the_title_in_the_channel": {
+    "pt": "Conferência manual. Abra a lista de vídeos do canal no Social Blade e procure pelo título. Alguns vídeos podem não aparecer. Há um intervalo de um minuto entre as aberturas.",
+    "en": "Manual check. Find the title in the channel’s video list on Social Blade. Some videos may be missing. Wait one minute between requests.",
+    "es": "Consulta manual. Busca el título en los vídeos del canal en Social Blade. Algunos vídeos pueden faltar. Espera un minuto entre consultas.",
+    "fr": "Vérification manuelle. Cherchez le titre dans les vidéos de la chaîne sur Social Blade. Certaines vidéos peuvent manquer. Attendez une minute entre les consultations."
+  },
+  "youtube_views": {
+    "pt": "Views no YouTube",
+    "en": "YouTube views",
+    "es": "Vistas en YouTube",
+    "fr": "Vues YouTube"
+  },
+  "social_blade_views": {
+    "pt": "Views no Social Blade",
+    "en": "Social Blade views",
+    "es": "Vistas en Social Blade",
+    "fr": "Vues Social Blade"
+  },
+  "check": {
+    "pt": "Consulta",
+    "en": "Check",
+    "es": "Consulta",
+    "fr": "Consultation"
+  },
+  "external_views_for_video": {
+    "pt": "Visualizações externas do vídeo",
+    "en": "External views for video",
+    "es": "Vistas externas del vídeo",
+    "fr": "Vues externes de la vidéo"
+  },
+  "no_record": {
+    "pt": "Sem registro",
+    "en": "No record",
+    "es": "Sin registro",
+    "fr": "Aucune donnée"
+  },
+  "recorded_on": {
+    "pt": "Registro de",
+    "en": "Recorded on",
+    "es": "Registro del",
+    "fr": "Saisi le"
+  },
+  "look_up_on_social_blade": {
+    "pt": "Procurar no Social Blade",
+    "en": "Look up on Social Blade",
+    "es": "Buscar en Social Blade",
+    "fr": "Rechercher sur Social Blade"
+  },
+  "save_values": {
+    "pt": "Salvar valores informados",
+    "en": "Save values",
+    "es": "Guardar valores",
+    "fr": "Enregistrer les valeurs"
+  },
+  "manual_values_saved": {
+    "pt": "Valores manuais salvos.",
+    "en": "Manual values saved.",
+    "es": "Valores manuales guardados.",
+    "fr": "Valeurs enregistrées."
+  },
+  "next_check_in": {
+    "pt": "Próxima consulta em",
+    "en": "Next check in",
+    "es": "Próxima consulta en",
+    "fr": "Prochaine consultation dans"
+  },
+  "main_navigation": {
+    "pt": "Navegação principal",
+    "en": "Main navigation",
+    "es": "Navegación principal",
+    "fr": "Navigation principale"
+  },
+  "loading_dashboard": {
+    "pt": "Carregando painel…",
+    "en": "Loading dashboard…",
+    "es": "Cargando panel…",
+    "fr": "Chargement du tableau de bord…"
+  },
+  "min_ago": {
+    "pt": "há",
+    "en": "min ago",
+    "es": "hace",
+    "fr": "il y a"
+  },
+  "on": {
+    "pt": "em",
+    "en": "on",
+    "es": "el",
+    "fr": "le"
+  },
+  "24_hours": {
+    "pt": "24 horas",
+    "en": "24 hours",
+    "es": "24 horas",
+    "fr": "24 heures"
+  },
+  "7_days": {
+    "pt": "7 dias",
+    "en": "7 days",
+    "es": "7 días",
+    "fr": "7 jours"
+  },
+  "15_days": {
+    "pt": "15 dias",
+    "en": "15 days",
+    "es": "15 días",
+    "fr": "15 jours"
+  },
+  "to": {
+    "pt": "a",
+    "en": "to",
+    "es": "a",
+    "fr": "au"
+  },
+  "of": {
+    "pt": "de",
+    "en": "of",
+    "es": "de",
+    "fr": "sur"
+  },
+  "choose_a_collection_interval": {
+    "pt": "Escolha um dos intervalos de coleta.",
+    "en": "Choose a collection interval.",
+    "es": "Elige un intervalo.",
+    "fr": "Choisissez une fréquence."
+  },
+  "a_check_is_running_please_wait": {
+    "pt": "Já existe uma coleta em andamento. Aguarde um instante.",
+    "en": "A check is running. Please wait.",
+    "es": "Hay una captura en curso. Espera.",
+    "fr": "Collecte en cours. Patientez."
+  },
+  "channel_not_found": {
+    "pt": "Canal não encontrado.",
+    "en": "Channel not found.",
+    "es": "Canal no encontrado.",
+    "fr": "Chaîne introuvable."
+  },
+  "channel_already_added": {
+    "pt": "Este canal já está cadastrado.",
+    "en": "Channel already added.",
+    "es": "Canal ya registrado.",
+    "fr": "Chaîne déjà enregistrée."
+  },
+  "channel_saved_video_unavailable": {
+    "pt": "Canal salvo. O vídeo solicitado ficou indisponível.",
+    "en": "Channel saved. Video unavailable.",
+    "es": "Canal guardado. Vídeo no disponible.",
+    "fr": "Chaîne enregistrée. Vidéo indisponible."
+  },
+  "channel_saved_video_check_failed": {
+    "pt": "Canal salvo. Falha nos vídeos.",
+    "en": "Channel saved. Video check failed.",
+    "es": "Canal guardado. Error al consultar vídeos.",
+    "fr": "Chaîne enregistrée. Échec du relevé vidéo."
+  },
+  "one_or_more_videos_are_unavailable": {
+    "pt": "Um ou mais vídeos ficaram indisponíveis.",
+    "en": "One or more videos are unavailable.",
+    "es": "Uno o más vídeos no disponibles.",
+    "fr": "Une ou plusieurs vidéos indisponibles."
+  },
+  "unable_to_check_new_releases": {
+    "pt": "Canal indisponível para consulta de lançamentos.",
+    "en": "Unable to check new releases.",
+    "es": "No se pueden consultar estrenos.",
+    "fr": "Impossible de vérifier les nouveautés."
+  },
+  "key_managed_in_env_alt": {
+    "pt": "A chave é gerenciada pelo arquivo .env.",
+    "en": "Key managed in .env.",
+    "es": "Clave gestionada por .env.",
+    "fr": "Clé gérée dans .env."
+  },
+  "check_the_api_key_format": {
+    "pt": "Confira o formato da chave da API.",
+    "en": "Check the API key format.",
+    "es": "Verifica el formato de la clave.",
+    "fr": "Vérifiez le format de la clé."
+  },
+  "use_a_handle_id_or_youtube_link": {
+    "pt": "Use @nome, um ID ou um link de canal ou vídeo do YouTube.",
+    "en": "Use a handle, ID or YouTube link.",
+    "es": "Usa un usuario, ID o enlace de YouTube.",
+    "fr": "Utilisez un pseudo, ID ou lien YouTube."
+  },
+  "invalid_link_try_a_channel_handle": {
+    "pt": "Link inválido. Para um canal, experimente usar o @nome.",
+    "en": "Invalid link. Try a channel handle.",
+    "es": "Enlace inválido. Prueba el usuario del canal.",
+    "fr": "Lien invalide. Essayez un pseudo de chaîne."
+  },
+  "set_the_youtube_api_key_in_settings": {
+    "pt": "Configure a chave da API do YouTube em Configurações.",
+    "en": "Set the YouTube API key in Settings.",
+    "es": "Configura la clave en Configuración.",
+    "fr": "Configurez la clé dans Paramètres."
+  },
+  "youtube_connection_failed_try_again": {
+    "pt": "Falha na conexão com o YouTube. Tente novamente.",
+    "en": "YouTube connection failed. Try again.",
+    "es": "Error de conexión a YouTube. Reintenta.",
+    "fr": "Connexion à YouTube impossible. Réessayez."
+  },
+  "youtube_quota_reached_try_later": {
+    "pt": "Cota do YouTube atingida. Tente mais tarde.",
+    "en": "YouTube quota reached. Try later.",
+    "es": "Cuota de YouTube agotada. Inténtalo más tarde.",
+    "fr": "Quota YouTube atteint. Réessayez plus tard."
+  },
+  "comments_disabled_on_youtube": {
+    "pt": "Comentários desativados no YouTube.",
+    "en": "Comments disabled on YouTube.",
+    "es": "Comentarios desactivados en YouTube.",
+    "fr": "Commentaires désactivés sur YouTube."
+  },
+  "youtube_rejected_the_request_check_the_key": {
+    "pt": "O YouTube recusou a consulta. Confira a chave e a ativação da YouTube Data API v3.",
+    "en": "YouTube rejected the request. Check the key and enable YouTube Data API v3.",
+    "es": "YouTube rechazó la consulta. Verifica la clave y activa YouTube Data API v3.",
+    "fr": "YouTube a refusé la requête. Vérifiez la clé et activez YouTube Data API v3."
+  },
+  "youtube_unavailable_try_later": {
+    "pt": "YouTube indisponível. Tente novamente mais tarde.",
+    "en": "YouTube unavailable. Try later.",
+    "es": "YouTube no disponible. Reintenta más tarde.",
+    "fr": "YouTube indisponible. Réessayez plus tard."
+  },
+  "video_missing_or_private": {
+    "pt": "Vídeo não encontrado ou privado.",
+    "en": "Video missing or private.",
+    "es": "Vídeo no encontrado o privado.",
+    "fr": "Vidéo introuvable ou privée."
+  },
+  "channel_not_found_check_the_url_or_handle": {
+    "pt": "Canal não encontrado. Verifique o endereço ou @nome.",
+    "en": "Channel not found. Check the URL or handle.",
+    "es": "Canal no encontrado. Verifica el enlace o usuario.",
+    "fr": "Chaîne introuvable. Vérifiez le lien ou le pseudo."
+  },
+  "invalid_data": {
+    "pt": "Dados inválidos.",
+    "en": "Invalid data.",
+    "es": "Datos no válidos.",
+    "fr": "Données invalides."
+  },
+  "choose_a_valid_duration": {
+    "pt": "Escolha uma duração válida.",
+    "en": "Choose a valid duration.",
+    "es": "Elige una duración válida.",
+    "fr": "Choisissez une durée valide."
+  },
+  "check_the_mode_and_video_count": {
+    "pt": "Confira o modo e a quantidade de vídeos.",
+    "en": "Check the mode and video count.",
+    "es": "Verifica el modo y la cantidad de vídeos.",
+    "fr": "Vérifiez le mode et le nombre de vidéos."
+  },
+  "invalid_state": {
+    "pt": "Estado inválido.",
+    "en": "Invalid state.",
+    "es": "Estado no válido.",
+    "fr": "État invalide."
+  },
+  "enter_a_whole_number_of_views": {
+    "pt": "Informe um número inteiro de visualizações.",
+    "en": "Enter a whole number of views.",
+    "es": "Introduce un número entero de vistas.",
+    "fr": "Saisissez un nombre entier de vues."
+  },
+  "video_not_found": {
+    "pt": "Vídeo não encontrado.",
+    "en": "Video not found.",
+    "es": "Vídeo no encontrado.",
+    "fr": "Vidéo introuvable."
+  },
+  "invalid_format": {
+    "pt": "Formato inválido.",
+    "en": "Invalid format.",
+    "es": "Formato no válido.",
+    "fr": "Format invalide."
+  },
+  "no_snapshots_in_the_selected_period": {
+    "pt": "Não há coletas no período selecionado.",
+    "en": "No snapshots in the selected period.",
+    "es": "Sin capturas en el período seleccionado.",
+    "fr": "Aucun relevé sur cette période."
+  },
+  "invalid_metric": {
+    "pt": "Métrica inválida.",
+    "en": "Invalid metric.",
+    "es": "Métrica no válida.",
+    "fr": "Indicateur invalide."
+  },
+  "enter_total_impressions_and_impressions_fr": {
+    "pt": "Informe o total e quantas dessas impressões vieram da pesquisa.",
+    "en": "Enter total impressions and impressions from search.",
+    "es": "Indica el total y las impresiones de búsqueda.",
+    "fr": "Indiquez le total et les impressions issues de la recherche."
+  },
+  "select_2_to_4_different_videos": {
+    "pt": "Selecione de 2 a 4 vídeos distintos.",
+    "en": "Select 2 to 4 different videos.",
+    "es": "Elige de 2 a 4 vídeos diferentes.",
+    "fr": "Choisissez 2 à 4 vidéos distinctes."
+  },
+  "selection_unavailable_for_this_channel_and": {
+    "pt": "Seleção indisponível para o canal e período.",
+    "en": "Selection unavailable for this channel and period.",
+    "es": "Selección no disponible en este canal y período.",
+    "fr": "Sélection indisponible pour cette chaîne et période."
+  },
+  "enter_valid_dates": {
+    "pt": "Informe datas válidas.",
+    "en": "Enter valid dates.",
+    "es": "Introduce fechas válidas.",
+    "fr": "Indiquez des dates valides."
+  },
+  "choose_a_range_within_the_last_28_days": {
+    "pt": "Selecione um período dentro dos últimos 28 dias.",
+    "en": "Choose a range within the last 28 days.",
+    "es": "Elige un período en los últimos 28 días.",
+    "fr": "Choisissez une période dans les 28 derniers jours."
+  },
+  "database_access_error": {
+    "pt": "Erro de acesso ao banco de dados.",
+    "en": "Database access error.",
+    "es": "Error de acceso a la base de datos.",
+    "fr": "Erreur d’accès à la base de données."
+  },
+  "invalid_origin_or_format": {
+    "pt": "Origem ou formato inválido.",
+    "en": "Invalid origin or format.",
+    "es": "Origen o formato no válido.",
+    "fr": "Origine ou format invalide."
+  },
+  "language_name": {
+    "pt": "Português",
+    "en": "English",
+    "es": "Español",
+    "fr": "Français"
+  }
+}
