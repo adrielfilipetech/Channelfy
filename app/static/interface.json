@@ -1481,78 +1481,6 @@
     "es": "Exportar comparación",
     "fr": "Exporter la comparaison"
   },
-  "youtube_top_10": {
-    "pt": "Top 10 do YouTube",
-    "en": "YouTube top 10",
-    "es": "Top 10 de YouTube",
-    "fr": "Top 10 YouTube"
-  },
-  "manual_check_find_the_title_in_the_channel": {
-    "pt": "Conferência manual. Abra a lista de vídeos do canal no Social Blade e procure pelo título. Alguns vídeos podem não aparecer. Há um intervalo de um minuto entre as aberturas.",
-    "en": "Manual check. Find the title in the channel’s video list on Social Blade. Some videos may be missing. Wait one minute between requests.",
-    "es": "Consulta manual. Busca el título en los vídeos del canal en Social Blade. Algunos vídeos pueden faltar. Espera un minuto entre consultas.",
-    "fr": "Vérification manuelle. Cherchez le titre dans les vidéos de la chaîne sur Social Blade. Certaines vidéos peuvent manquer. Attendez une minute entre les consultations."
-  },
-  "youtube_views": {
-    "pt": "Views no YouTube",
-    "en": "YouTube views",
-    "es": "Vistas en YouTube",
-    "fr": "Vues YouTube"
-  },
-  "social_blade_views": {
-    "pt": "Views no Social Blade",
-    "en": "Social Blade views",
-    "es": "Vistas en Social Blade",
-    "fr": "Vues Social Blade"
-  },
-  "check": {
-    "pt": "Consulta",
-    "en": "Check",
-    "es": "Consulta",
-    "fr": "Consultation"
-  },
-  "external_views_for_video": {
-    "pt": "Visualizações externas do vídeo",
-    "en": "External views for video",
-    "es": "Vistas externas del vídeo",
-    "fr": "Vues externes de la vidéo"
-  },
-  "no_record": {
-    "pt": "Sem registro",
-    "en": "No record",
-    "es": "Sin registro",
-    "fr": "Aucune donnée"
-  },
-  "recorded_on": {
-    "pt": "Registro de",
-    "en": "Recorded on",
-    "es": "Registro del",
-    "fr": "Saisi le"
-  },
-  "look_up_on_social_blade": {
-    "pt": "Procurar no Social Blade",
-    "en": "Look up on Social Blade",
-    "es": "Buscar en Social Blade",
-    "fr": "Rechercher sur Social Blade"
-  },
-  "save_values": {
-    "pt": "Salvar valores informados",
-    "en": "Save values",
-    "es": "Guardar valores",
-    "fr": "Enregistrer les valeurs"
-  },
-  "manual_values_saved": {
-    "pt": "Valores manuais salvos.",
-    "en": "Manual values saved.",
-    "es": "Valores manuales guardados.",
-    "fr": "Valeurs enregistrées."
-  },
-  "next_check_in": {
-    "pt": "Próxima consulta em",
-    "en": "Next check in",
-    "es": "Próxima consulta en",
-    "fr": "Prochaine consultation dans"
-  },
   "main_navigation": {
     "pt": "Navegação principal",
     "en": "Main navigation",
@@ -1828,5 +1756,89 @@
     "en": "English",
     "es": "Español",
     "fr": "Français"
+  },
+  "recent_five": {
+    "pt": "Últimos 5 vídeos",
+    "en": "Latest 5 videos",
+    "es": "Últimos 5 vídeos",
+    "fr": "5 dernières vidéos"
+  },
+  "request_count": {
+    "pt": "requisições",
+    "en": "requests",
+    "es": "solicitudes",
+    "fr": "requêtes"
+  },
+  "requests24": {
+    "pt": "em 24h",
+    "en": "in 24h",
+    "es": "en 24h",
+    "fr": "en 24h"
+  },
+  "new_group": {
+    "pt": "Criar grupo",
+    "en": "Create group",
+    "es": "Crear grupo",
+    "fr": "Créer un groupe"
+  },
+  "group": {
+    "pt": "Grupo",
+    "en": "Group",
+    "es": "Grupo",
+    "fr": "Groupe"
+  },
+  "ungrouped": {
+    "pt": "Sem grupo",
+    "en": "Ungrouped",
+    "es": "Sin grupo",
+    "fr": "Sans groupe"
+  },
+  "all_groups": {
+    "pt": "Todos",
+    "en": "All",
+    "es": "Todos",
+    "fr": "Tous"
+  },
+  "empty_group": {
+    "pt": "Para adicionar canais, abra Todos e escolha o grupo ao lado do canal.",
+    "en": "Open All and choose a group next to a channel.",
+    "es": "Abre Todos y elige el grupo junto al canal.",
+    "fr": "Ouvrez Tous et choisissez un groupe à côté de la chaîne."
+  },
+  "delete_group": {
+    "pt": "Excluir grupo",
+    "en": "Delete group",
+    "es": "Eliminar grupo",
+    "fr": "Supprimer le groupe"
+  },
+  "keep_channels": {
+    "pt": "Os canais deste grupo passarão para Sem grupo.",
+    "en": "These channels will move to Ungrouped.",
+    "es": "Los canales pasarán a Sin grupo.",
+    "fr": "Les chaînes passeront dans Sans groupe."
+  },
+  "clear_choices": {
+    "pt": "Limpar seleção",
+    "en": "Clear selection",
+    "es": "Borrar selección",
+    "fr": "Effacer la sélection"
+  },
+  "invalid_group": {
+    "pt": "Grupo inválido.",
+    "en": "Invalid group.",
+    "es": "Grupo no válido.",
+    "fr": "Groupe non valide."
+  },
+  "invalid_name_group": {
+    "pt": "Nome de grupo inválido.",
+    "en": "Invalid group name.",
+    "es": "Nombre de grupo no válido.",
+    "fr": "Nom de groupe non valide."
+  },
+  "duplicate_group": {
+    "pt": "Este grupo já existe.",
+    "en": "This group already exists.",
+    "es": "Este grupo ya existe.",
+    "fr": "Ce groupe existe déjà."
   }
 }

@@ -76,6 +76,10 @@ def load(args, detail=False, include_comments=False):
                       zone=str(db.TZ), demo=example, key=has_key, env=bool(os.getenv("YOUTUBE_API_KEY", "").strip()),
                       recent=yt.RECENT, intervals=db.INTERVALS, channel=selected, video=video,
                       channels=[serialize(c) for c in channels], now=local(now))
+        config["groups"] = conn.execute("SELECT id,name FROM channel_groups ORDER BY lower(name)").fetchall()
+        config["requests24"] = conn.execute("""
+            SELECT count(*) AS total FROM youtube_requests WHERE at > now()-interval '24 hours'
+        """).fetchone()["total"]
         if not channels and not selected:
             return config
         if selected not in [c["id"] for c in channels]:

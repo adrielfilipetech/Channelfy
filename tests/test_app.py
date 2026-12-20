@@ -31,7 +31,8 @@ class Targets(unittest.TestCase):
                 yt.parse_target(val)
 
     @patch("app.youtube.requests.get")
-    def test_client(self, get):
+    @patch("app.db.connect")
+    def test_client(self, connect, get):
         get.return_value.status_code = 200
         get.return_value.json.return_value = {"items": [{"id": CID}]}
         self.assertEqual(yt.api("channels","id",key="sentinel",forHandle="@exemplo"),[{"id":CID}])
@@ -102,6 +103,19 @@ class Integration(unittest.TestCase):
         resp = self.client.get("/api/dashboard", query_string=query)
         self.assertEqual(resp.status_code, 200, resp.data)
         return resp.json
+
+    def test_groups_and_usage(self):
+        self.add()
+        group = self.client.post("/api/groups", json={"name":" Arte "}).json
+        self.assertEqual(group["name"], "Arte")
+        self.assertEqual(self.client.post("/api/groups", json={"name":"arte"}).status_code, 400)
+        self.assertEqual(self.client.patch("/api/channels/"+CID, json={"group_id":group["id"]}).status_code, 200)
+        self.assertEqual(self.dash()["channels"][0]["group_id"], group["id"])
+        self.assertEqual(self.client.delete("/api/groups/"+str(group["id"]), json={}).status_code, 200)
+        self.assertIsNone(self.dash()["channels"][0]["group_id"])
+        with db.connect() as conn:
+            conn.execute("INSERT INTO youtube_requests VALUES (now()),(now()-interval '25 hours')")
+        self.assertEqual(self.dash()["requests24"], 1)
 
     def test_empty_database_and_key(self):
         self.assertTrue(self.dash()["demo"])

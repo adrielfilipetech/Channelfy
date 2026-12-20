@@ -76,6 +76,10 @@ def api(resource, part, *, key=None, page=False, **params):
     key = key or get_key()
     if not key:
         raise Problem("Configure a chave da API do YouTube em Configurações.")
+    # Count attempts independently of the collection transaction, including API errors.
+    from . import db
+    with db.connect() as conn:
+        conn.execute("INSERT INTO youtube_requests DEFAULT VALUES")
     try:
         response = requests.get(
             f"https://www.googleapis.com/youtube/v3/{resource}",

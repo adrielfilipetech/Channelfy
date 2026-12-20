@@ -20,7 +20,7 @@ const formats={pdf:['PDF','FileText',tr("summary_with_charts_and_tables")],xlsx:
 const modal=$('#modal')
 let preset=28
 const chosen=new Set()
-let comparing=false, withComments=false
+let withComments=false, recentTab=false, groupTab=''
 let visible=50
 let data, page='overview', metric='views', sortKey='views', desc=true, search='', seq=0, timer, loading=false
 let query={}
@@ -58,7 +58,7 @@ async function load(changes={},silent=false){
     const out=await api('dashboard?'+new URLSearchParams(next))
     if(id!==seq) return
     if(data?.channel!==out.channel || data?.video!==out.video){
-      chosen.clear();comparing=false;withComments=false
+      chosen.clear();withComments=false
     }
     const available=new Set((out.videos||[]).map(v=>v.id))
     for(const id of chosen)if(!available.has(id))chosen.delete(id)
@@ -92,7 +92,7 @@ function frame(){
     <div class="inline">${data.demo?`<button class="short-demo" data-action="connect" title="${tr('connect_youtube')}">Demo</button>`:''}${c?`<span class="sync inline" title="${stamp(c.last_at)}">${tr('last_snapshot')} ${ago(c.last_at)}</span>
     ${ibtn('refresh','RefreshCw',tr("collect_now"))}<i class="line"></i>`:''}
     ${ibtn('theme',getEffectiveTheme()==='dark'?'Sun':'Moon',tr("toggle_theme"))}
-    <button class="avatar profile" data-action="settings" aria-label="${tr('server_settings')}" title="${tr('server_settings')}">${icon('CircleUserRound')}</button></div>`
+    <small class="usage"><b>${fmt(data.requests24)}</b> ${tr('request_count')}<br>${tr('requests24')}</small></div>`
 }
 function periodButton(){
   const options={1:tr("today"),7:tr("last_7_days"),14:tr("last_14_days"),28:tr("last_28_days")}
@@ -108,7 +108,7 @@ function heading(){
     if(page==='videos'&&!data.video) actions+=btn('add',tr("add_video"),'Plus','btn_act')
     else if(page!=='reports') actions+=pop(icon('Download')+tr("export"),commentOption()+Object.entries(formats).map(([k,v])=>item('export',v[0],k,v[1])).join(''),'btn btn_act')
   }
-  if(page==='channels') actions=btn('add',tr("add_channel"),'Plus','btn_act')
+  if(page==='channels') actions=(data.demo?'':btn('newGroup',tr('new_group'),'Plus'))+btn('add',tr("add_channel"),'Plus','btn_act')
   if(page==='runs'&&channel()) actions=periodButton()+btn('refresh',tr("collect_now"),'RefreshCw','btn_act')
   return `<div class="heading between">${title}<div class="actions inline">${actions}</div></div>`
 }
@@ -138,15 +138,17 @@ function chart(){
 }
 function tableRows(full){
   const known=new Set(data.videos.map(v=>v.id))
-  const list=full?[...data.videos,...data.catalog.filter(v=>!known.has(v.id)).map(v=>({...v,trend:[]}))]:data.videos.filter(v=>v.views!=null).slice(0,10)
+  const all=full||recentTab?[...data.videos,...data.catalog.filter(v=>!known.has(v.id)).map(v=>({...v,trend:[]}))]:[]
+  const list=full?all:recentTab?all.filter(v=>v.published && Date.parse(v.published)<=Date.parse(data.now))
+    .sort((a,b)=>Date.parse(b.published)-Date.parse(a.published)).slice(0,5):data.videos.filter(v=>v.views!=null).slice(0,10)
   const rows=list.filter(v=>v.title.toLowerCase().includes(search.toLowerCase()))
-  rows.sort((a,b)=>{
+  if(full)rows.sort((a,b)=>{
     const x=a[sortKey],y=b[sortKey]
     if(x==null||y==null)return (x==null)-(y==null)
     return (desc?-1:1)*(typeof x==='string'?x.localeCompare(y):x-y)
   })
   return rows.slice(0,full?visible:10).map((v,i)=>`<tr>
-    <td><div class="inline">${full?(comparing?`<input type="checkbox" title="${tr('select_to_compare')}" aria-label="${tr('compare')} ${esc(v.title)}" data-compare="${esc(v.id)}" ${chosen.has(v.id)?'checked':''} ${v.at?'':'disabled'}>`:''):`<b class="rank">${data.videos.indexOf(v)+1}</b>`}<button data-action="video" data-value="${esc(v.id)}" class="inline video">
+    <td><div class="inline">${full?`<input type="checkbox" title="${tr('select_to_compare')}" aria-label="${tr('compare')} ${esc(v.title)}" data-compare="${esc(v.id)}" ${chosen.has(v.id)?'checked':''} ${v.at?'':'disabled'}>`:`<b class="rank">${i+1}</b>`}<button data-action="video" data-value="${esc(v.id)}" class="inline video">
     ${v.image?`<img loading="lazy" class="thumb" alt="" src="${v.thumbnail_id?`/api/thumbnail/${v.thumbnail_id}`:esc(v.image)}">`:glyph('SquarePlay')}
     <span><strong>${esc(v.title)}</strong><small>${full&&!data.demo?description(v)+' · ':''}${date(v.published)}</small></span></button></div></td>
     ${['views','likes','comments'].map(k=>`<td title="${tr('snapshot')} de ${stamp(v.at)}">${fmt(v[k])}</td>`).join('')}
@@ -156,10 +158,10 @@ function tableRows(full){
 }
 function videoTable(full=false){
   const columns={title:tr("video"),views:tr("views"),likes:tr("likes"),comments:tr("comments")}
-  return `<section class="card"><div class="between table-top"><h2>${full?tr("channel_videos"):tr("top_10_by_views")}</h2>
+  return `<section class="card"><div class="between table-top">${full?`<h2>${tr("channel_videos")}</h2>`:tabs('ranking',[[0,tr("top_10_by_views")],[1,tr("recent_five")]],+recentTab)}
     ${full?`<label class="search">${icon('Search')}<input id="search" class="input" type="search" placeholder="${tr('search_videos')}" aria-label="${tr('search_videos')}" value="${esc(search)}"></label>`:
-      `<div class="inline">${data.demo?'':btn('social','Social Blade','ExternalLink','compact')}<a href="#videos" class="link">${tr('view_all')} ${icon('ArrowRight')}</a></div>`}</div>
-    <div class="table-wrap"><table class="video-list"><thead><tr>${Object.entries(columns).map(([k,name])=>`<th><button data-action="sort" data-value="${k}">${name}${sortKey===k?icon(desc?'ArrowDown':'ArrowUp'):''}</button></th>`).join('')}
+      `<div class="inline"><a href="#videos" class="link">${tr('view_all')} ${icon('ArrowRight')}</a></div>`}</div>
+    <div class="table-wrap"><table class="video-list"><thead><tr>${Object.entries(columns).map(([k,name])=>!full?`<th>${name}</th>`:`<th><button data-action="sort" data-value="${k}">${name}${sortKey===k?icon(desc?'ArrowDown':'ArrowUp'):''}</button></th>`).join('')}
       <th>${tr('trend')}</th><th></th></tr></thead><tbody id="videos">${tableRows(full)}</tbody></table></div>${full&&visible<data.catalog.length?btn('more',tr("show_more"),'ChevronDown','compact more'):''}</section>`
 }
 function readings(){
@@ -177,11 +179,27 @@ function reportList(){
   return `<section class="card panel"><h2>${tr('export_report')}</h2><p>${esc(selected()?.title||channel().title)} · ${date(data.start)} ${tr('to')} ${date(data.end)} · ${fmt(data.count)} ${tr('snapshots_alt')}</p>${commentOption()}${Object.entries(formats).map(([f,[name,i,desc]])=>
     `<div class="row-item between"><div class="inline">${glyph(i)}<div><strong>${name}</strong><p>${desc}</p></div></div>${btn('export',tr("download"),'Download','compact',f)}</div>`).join('')}</section>`
 }
+function tabs(action,options,current){
+  return `<div class="category-tabs">${options.map(([id,label])=>
+    `<button data-action="${action}" data-value="${id}" aria-pressed="${id===current}">${esc(label)}</button>`).join('')}</div>`
+}
+function groupPicker(c){
+  return `<select class="select group-picker" aria-label="${tr('group')} · ${esc(c.title)}" data-group="${esc(c.id)}">
+    <option value="">${tr('ungrouped')}</option>${data.groups.map(g=>
+      `<option value="${g.id}" ${g.id===c.group_id?'selected':''}>${esc(g.name)}</option>`).join('')}</select>`
+}
 function channelsPanel(){
-  return `<section class="card panel"><header><h2>${tr('tracked_channels')}</h2><p>${tr('videos_inherit_the_channel_schedule_by_def')}</p></header>${data.channels.map(c=>
+  const active=data.groups.find(g=>String(g.id)===groupTab)
+  if(!active && groupTab!=='none')groupTab=''
+  const channels=data.channels.filter(c=>!groupTab||(active?c.group_id===active.id:!c.group_id))
+  const filters=data.demo?'':tabs('filterGroup',[['',tr('all_groups')],...data.groups.map(g=>[String(g.id),g.name]),['none',tr('ungrouped')]],groupTab)
+
+  return `<section class="card panel"><header><h2>${tr('tracked_channels')}</h2><p>${tr('videos_inherit_the_channel_schedule_by_def')}</p></header>
+    <div class="between">${filters}${active?ibtn('deleteGroup','Trash2',tr('delete_group'),active.id,'danger'):''}</div>
+    ${channels.length?'':`<p>${tr('empty_group')}</p>`}${channels.map(c=>
     `<div class="between row-item"><button class="channel" data-action="channel" data-value="${esc(c.id)}">${identity(c)}</button>
     <div><strong>${interval(c.hours)}</strong><p>${tr('next_snapshot')} · ${stamp(c.next_at)}</p></div>
-    <div class="inline">${data.demo?btn('connect',tr("connect_youtube"),'Plus','compact'):btn('launch',tr("new_releases"),'Zap','compact',c.id)+btn('interval',tr("edit_interval"),'Clock3','compact',c.id)+ibtn('remove','Trash2',tr("remove_channel"),c.id,'danger')}</div></div>`).join('')}</section>`
+    <div class="inline">${data.demo?btn('connect',tr("connect_youtube"),'Plus','compact'):groupPicker(c)+btn('launch',tr("new_releases"),'Zap','compact',c.id)+btn('interval',tr("edit_interval"),'Clock3','compact',c.id)+ibtn('remove','Trash2',tr("remove_channel"),c.id,'danger')}</div></div>`).join('')}</section>`
 }
 function runsPanel(){
   const c=channel()
@@ -207,11 +225,15 @@ function settingsPanel(){
 }
 function body(){
   if(page==='settings')return settingsPanel()
+  if(page==='channels' && (channel()||data.groups.length))return channelsPanel()
   if(!channel())return `<section class="card empty">${icon('MonitorPlay')}<h2>${tr('add_your_first_channel')}</h2>${tr('paste_a_handle_or_youtube_link_to_save_you')}${btn('add',tr("add_channel"),'Plus','btn_act')}</section>`
-  if(page==='channels')return channelsPanel()
   if(page==='runs')return runsPanel()+readings()
   let html=data.runs[0]?.error?`<div class="alert alert--warning">${icon('CircleAlert')}${esc(data.runs[0].error)}</div>`:''
-  if(page==='videos'&&!selected())return html+`<section class="card panel"><div class="between"><div><h2>${modeLabel(channel())}</h2><p>${comparing?tr("select_2_4_videos_this_does_not_change_tra"):tr("use_each_video_s_gear_to_start_pause_or_ch")}</p></div><div class="inline">${comparing?btn('selection',tr("cancel"),'X','compact')+btn('compare',tr("compare"),'ChartNoAxesCombined','compact btn_act'):btn('mode',tr("tracking"),'SlidersHorizontal','compact')+btn('selection',tr("compare_videos"),'ChartNoAxesCombined','compact')}</div></div></section>`+launchPanel()+videoTable(true)
+  if(page==='videos'&&!selected())return html+launchPanel()+`<section class="card panel compare-bar">
+    <div class="between"><div><h2>${tr('compare_videos')}</h2><p>${tr('select_2_4_videos_this_does_not_change_tra')}</p></div>
+    <div class="inline">${btn('mode',modeLabel(channel()),'SlidersHorizontal','compact')}
+    ${btn('selection',tr('clear_choices'),'X','compact')}${btn('compare',tr('compare'),'ChartNoAxesCombined','btn_act')}</div></div>
+    <div id="choices" aria-live="polite"></div></section>`+videoTable(true)
   if(selected()&&!data.demo)html+=`<div class="between"><a href="https://www.youtube.com/watch?v=${esc(data.video)}" target="_blank" rel="noopener" class="link">${tr('watch_on_youtube')} ${icon('ExternalLink')}</a>${btn('configure',description(selected()),'Settings','compact',data.video)}</div>`
   if(!data.latest)return html+`<section class="card empty">${icon('CalendarDays')}<h2>${tr('no_snapshots_in_this_period')}</h2>${tr('choose_another_period_to_see_available_dat')}${btn('period',tr("last_28_days"),'CalendarDays','','28')}</section>`
   if(page==='reports')html+=reportList()
@@ -343,7 +365,7 @@ function closeMenus(){
 }
 function navigate(target,video=''){
   document.body.classList.remove('open')
-  comparing=false;chosen.clear()
+  chosen.clear()
   page=target
   search='';sortKey='views';desc=true;metric='views'
   if(location.hash!=='#'+page)history.pushState(null,'','#'+page)
@@ -357,6 +379,15 @@ function route(){
 window.addEventListener('hashchange',route)
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeMenus();document.body.classList.remove('open')}
+})
+document.addEventListener('change',async e=>{
+  const el=e.target
+  if(!el.dataset.group)return
+  el.disabled=true
+  try{
+    await api('channels/'+el.dataset.group,'PATCH',{group_id:Number(el.value)||null})
+    await load()
+  }catch(error){notify(error.message);render()}
 })
 document.addEventListener('input',e=>{
   if(e.target.id==='includeComments')withComments=e.target.checked
@@ -405,11 +436,21 @@ document.addEventListener('click',async e=>{
         desc=sortKey===v?!desc:v!=='title';sortKey=v;render();break
       case 'metric':metric=v;render();break
       case 'export':await download(v);break
-      case 'selection':comparing=!comparing;chosen.clear();render();break
+      case 'selection':chosen.clear();render();break
+      case 'ranking':recentTab=v==='1';render();break
+      case 'filterGroup':groupTab=v;render();break
+      case 'newGroup':return dialog(tr('new_group'),field('name',tr('group'),'text','maxlength="50"'),tr('new_group'),async values=>{
+        const group=await api('groups','POST',values)
+        groupTab=String(group.id)
+        await load()
+      })
+      case 'deleteGroup':return dialog(tr('delete_group'),`<p>${tr('keep_channels')}</p>`,tr('delete_group'),async ()=>{
+        await api('groups/'+v,'DELETE')
+        groupTab=''
+        await load()
+      },true)
       case 'compare':return compare()
       case 'launch':return launchForm(v)
-      case 'social':return socialPanel()
-      case 'lookup':return lookup(v)
       case 'backup':await backup(b);break
       case 'configure':return configureVideo(v)
       case 'mode':return modeForm()
@@ -543,8 +584,10 @@ function reachForm(){
 function updateComparison(){
   const button=$('[data-action="compare"]')
   if(!button)return
+  $('[data-action="selection"]').hidden=!chosen.size
+  $('#choices').innerHTML=data.videos.filter(v=>chosen.has(v.id)).map(v=>`<span class="ellipsis">${esc(v.title)}</span>`).join('')
   button.disabled=chosen.size<2
-  button.innerHTML=icon('ChartNoAxesCombined')+`${tr('compare')} (${chosen.size}/4)`
+  button.innerHTML=icon('ChartNoAxesCombined')+`${tr('compare_videos')} (${chosen.size}/4)`
 }
 const durationLabels={0:tr("disabled"),1:tr("24_hours"),7:tr("7_days"),15:tr("15_days"),30:tr("1_month_30_days")}
 function launchPanel(){
@@ -602,47 +645,8 @@ function compare(){
     <div class="matrix"><table><thead><tr><th>${tr('video')}</th>${rows.map(v=>`<th>${v.image?`<img src="${v.thumbnail_id?`/api/thumbnail/${v.thumbnail_id}`:esc(v.image)}" alt="">`:''}${esc(v.title)}</th>`).join('')}</tr></thead>
     <tbody><tr><td>${tr('published')}</td>${rows.map(v=>`<td>${date(v.published)}</td>`).join('')}</tr>
     <tr><td>${tr('snapshot')}</td>${rows.map(v=>`<td>${stamp(v.at)}</td>`).join('')}</tr>
-    ${['views','likes','comments'].map(k=>`<tr><td>${data.labels[k]}</td>${rows.map(v=>`<td><strong>${fmt(v[k])}</strong>
-      <progress aria-label="${data.labels[k]}" value="${v[k]||0}" max="${Math.max(1,...rows.map(x=>x[k]||0))}"></progress></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    ${['views','likes','comments'].map(k=>`<tr><td>${tr(k)}</td>${rows.map(v=>`<td><strong>${fmt(v[k])}</strong>
+      <progress aria-label="${tr(k)}" value="${v[k]||0}" max="${Math.max(1,...rows.map(x=>x[k]||0))}"></progress></td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="export-links inline"><strong>${tr('export_comparison')}</strong>${Object.entries(formats).map(([fmt,[label,i]])=>`<a class="btn compact" download href="/api/compare/${fmt}?${params}">${icon(i)}${label}</a>`).join('')}</div></div>`
   modal.showModal()
-}
-function socialPanel(){
-  const top=data.videos.filter(v=>v.views!=null).slice(0,10)
-  modal.innerHTML=`<div class="social"><div class="between"><h2>${tr('youtube_top_10')} · Social Blade</h2>${ibtn('close','X',tr("close"))}</div>
-    <p>${tr('manual_check_find_the_title_in_the_channel')}</p>
-    <form class="form"><div class="matrix"><table><thead><tr><th>${tr('video')}</th><th>${tr('youtube_views')}</th><th>${tr('social_blade_views')}</th><th>${tr('check')}</th></tr></thead>
-    <tbody>${top.map((v,i)=>`<tr><td>${i+1}. ${esc(v.title)}<br><small>${esc(v.id)}</small></td><td>${fmt(v.views)}</td>
-    <td><input class="input" aria-label="${tr('external_views_for_video')} ${i+1}" type="number" min="0" step="1" name="${esc(v.id)}" value="${v.social_views??''}" placeholder="${tr('no_record')}">${v.social_views!=null?`<small>${tr('recorded_on')} ${stamp(v.social_at)}</small>`:''}</td>
-    <td>${ibtn('lookup','ExternalLink',tr("look_up_on_social_blade"),v.id)}</td></tr>`).join('')}</tbody></table></div>
-    <p role="status"></p><button class="btn btn_act">${tr('save_values')}</button></form></div>`
-  modal.showModal()
-  cooldown()
-  const form=modal.querySelector('form')
-  form.onsubmit=async e=>{
-    e.preventDefault()
-    const fields=new FormData(form)
-    try{
-      for(const v of top){
-        const value=fields.get(v.id)
-        if(value!==String(v.social_views??''))await api('videos/'+v.id,'PATCH',{channel:data.channel,social_views:value===''?null:Number(value)})
-      }
-      modal.close();await load();notify(tr("manual_values_saved"))
-    }catch(error){form.querySelector('[role=status]').textContent=error.message}
-  }
-}
-function cooldown(){
-  if(!modal.open||!modal.querySelector('.social'))return
-  const seconds=Math.ceil((Number(localStorage.getItem('socialNext'))-Date.now())/1000)
-  modal.querySelectorAll('[data-action=lookup]').forEach(b=>b.disabled=seconds>0)
-  modal.querySelector('[role=status]').textContent=seconds>0?`${tr('next_check_in')} ${seconds} s`:''
-  if(seconds>0)setTimeout(cooldown,1000)
-}
-function lookup(id){
-  if(Number(localStorage.getItem('socialNext'))>Date.now())return cooldown()
-  const c=channel(), v=data.videos.find(v=>v.id===id)
-  const path=c.handle?.startsWith('@')?'handle/'+encodeURIComponent(c.handle.slice(1)):'channel/'+encodeURIComponent(c.id)
-  window.open('https://socialblade.com/youtube/'+path+'/videos#:~:text='+encodeURIComponent(v.title),'_blank','noopener,noreferrer')
-  localStorage.setItem('socialNext',Date.now()+60000)
-  cooldown()
 }

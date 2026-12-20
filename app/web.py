@@ -73,6 +73,26 @@ def key():
     return {"ok": True}
 
 
+@app.post("/api/groups")
+def create_group():
+    name = body().get("name")
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 50:
+        raise yt.Problem("Nome de grupo inválido.")
+    with db.connect() as conn:
+        group = conn.execute("""INSERT INTO channel_groups(name) VALUES (%s)
+            ON CONFLICT DO NOTHING RETURNING id,name""", (name.strip(),)).fetchone()
+        if not group:
+            raise yt.Problem("Este grupo já existe.")
+        return group
+
+
+@app.delete("/api/groups/<int:group>")
+def delete_group(group):
+    with db.connect() as conn:
+        conn.execute("DELETE FROM channel_groups WHERE id=%s", (group,))
+    return {"ok": True}
+
+
 @app.post("/api/channels")
 def add():
     data = body()
@@ -90,6 +110,12 @@ def edit(channel):
         db.lock(conn, channel)
         if request.method == "DELETE":
             result = conn.execute("DELETE FROM channels WHERE id=%s", (channel,))
+        elif "group_id" in body():
+            group = body()["group_id"]
+            if group is not None and (type(group) is not int or not conn.execute(
+                    "SELECT 1 FROM channel_groups WHERE id=%s FOR KEY SHARE", (group,)).fetchone()):
+                raise yt.Problem("Grupo inválido.")
+            result = conn.execute("UPDATE channels SET group_id=%s WHERE id=%s", (group, channel))
         elif "launch_days" in body():
             days = body()["launch_days"]
             if type(days) is not int or days not in (0,1,7,15,30):
@@ -124,13 +150,7 @@ def pin(video):
         raise yt.Problem("Estado inválido.")
     with db.connect() as conn:
         db.lock(conn, data["channel"])
-        if "social_views" in data:
-            views = data["social_views"]
-            if views is not None and (type(views) is not int or not 0 <= views <= 10**16):
-                raise yt.Problem("Informe um número inteiro de visualizações.")
-            result = conn.execute("""UPDATE videos SET social_views=%s,social_at=now()
-                WHERE id=%s AND channel=%s""",(views,video,data["channel"]))
-        elif "paused" in data:
+        if "paused" in data:
             cadence = data.get("cadence")
             if cadence is not None:
                 db.validate_hours(cadence)

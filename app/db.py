@@ -26,6 +26,13 @@ def init():
           hours int NOT NULL CHECK(hours BETWEEN 1 AND 168),
           last_at timestamptz NOT NULL, next_at timestamptz NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS channel_groups (
+          id serial PRIMARY KEY, name text NOT NULL CHECK(length(name) BETWEEN 1 AND 50)
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS group_names ON channel_groups(lower(name));
+        ALTER TABLE channels ADD COLUMN IF NOT EXISTS group_id int REFERENCES channel_groups ON DELETE SET NULL;
+        CREATE TABLE IF NOT EXISTS youtube_requests (at timestamptz NOT NULL DEFAULT now());
+        CREATE INDEX IF NOT EXISTS requests_at ON youtube_requests(at);
         CREATE TABLE IF NOT EXISTS videos (
           id text PRIMARY KEY, channel text NOT NULL REFERENCES channels ON DELETE CASCADE,
           title text NOT NULL, image text, published timestamptz, seen timestamptz NOT NULL,
@@ -54,8 +61,6 @@ def init():
           ADD COLUMN IF NOT EXISTS launch_since timestamptz NOT NULL DEFAULT now(),
           ADD COLUMN IF NOT EXISTS discover_at timestamptz NOT NULL DEFAULT now();
         ALTER TABLE videos ADD COLUMN IF NOT EXISTS auto_until timestamptz,
-          ADD COLUMN IF NOT EXISTS social_views bigint,
-          ADD COLUMN IF NOT EXISTS social_at timestamptz,
           ADD COLUMN IF NOT EXISTS thumb_due timestamptz DEFAULT now();
         CREATE TABLE IF NOT EXISTS artwork (
           id bigserial PRIMARY KEY, video text REFERENCES videos ON DELETE CASCADE,
@@ -207,6 +212,7 @@ def purge():
     with connect() as db:
         db.execute("""UPDATE videos SET paused=true,cadence=NULL,due=NULL,pinned=false
                       WHERE auto_until <= now() AND NOT paused""")
+        db.execute("DELETE FROM youtube_requests WHERE at < now()-interval '24 hours'")
         db.execute("DELETE FROM sightings WHERE at < now()-interval '28 days'")
         db.execute("DELETE FROM artwork a WHERE NOT EXISTS(SELECT 1 FROM sightings WHERE art=a.id)")
         for table, column in (("messages","seen"), ("samples", "at"), ("runs", "at"), ("videos", "seen"), ("channels", "last_at")):

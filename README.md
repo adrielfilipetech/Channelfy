@@ -20,7 +20,7 @@ The dashboard refreshes when PostgreSQL commits new snapshots. This does not cha
 
 ## Data and backups
 
-- Keep Docker running for scheduled checks. Public snapshots expire after 28 days. Thumbnail frequency measures local observations, not viewer impressions. Social Blade checks are manual.
+- Keep Docker running for scheduled checks. Public snapshots expire after 28 days. Thumbnail frequency measures local observations, not viewer impressions.
 - Download a PostgreSQL dump from Settings or use the daily 03:00 backup in `backups/` (default time zone `America/Sao_Paulo`). The API key is stored separately.
 - Intended for private localhost use. Never commit secrets, backups or exports.
 
