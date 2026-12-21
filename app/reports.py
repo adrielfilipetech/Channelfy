@@ -87,7 +87,7 @@ def draw_page(p, d, metric, page=0, total=1, png=False):
     label = d["labels"]
     title, caption = scope(d)
     p.rect(0, 0, WIDTH, 7, PURPLE)
-    p.text(40, 50, "YouTrack", 21, PURPLE, True)
+    p.text(40, 50, "Channelfy", 21, PURPLE, True)
     p.text(960, 49, caption, 13, MUTED, right=True)
     p.text(40, 94, title, 26, INK, True)
     for i, k in enumerate(d["metrics"]):
@@ -161,7 +161,7 @@ def draw_page(p, d, metric, page=0, total=1, png=False):
 def pdf(d, metric):
     out = BytesIO()
     doc = canvas.Canvas(out, pagesize=(WIDTH, HEIGHT))
-    doc.setTitle("YouTrack • Desempenho")
+    doc.setTitle("Channelfy • Desempenho")
     total = max(1, math.ceil(len(d["series"] if d["video"] else d["videos"])/PER_PAGE))
     for i in range(total):
         draw_page(Page(doc), d, metric, i, total)
@@ -204,7 +204,7 @@ def xlsx(d, metric):
             ws.set_row(0, 32)
             ws.set_row(1, 23)
             ws.set_row(3, 23)
-            ws.merge_range("A1:F1", "  YouTrack   /   "+name[:68], title)
+            ws.merge_range("A1:F1", "  Channelfy   /   "+name[:68], title)
             ws.merge_range("A2:F2", "  "+caption+"    •    Células vazias indicam dados indisponíveis", note)
             ws.set_column(0, 0, 25)
             ws.set_column(1, 1, 32)
@@ -243,7 +243,7 @@ def comment_sheet(wb, data):
     rows = data["discussion"]
     ws.set_row(0, 31)
     ws.set_row(3, 24)
-    ws.merge_range("A1:I1", f"  YouTrack   /   Comentários e respostas   •   {number(len(rows))} registros", title)
+    ws.merge_range("A1:I1", f"  Channelfy   /   Comentários e respostas   •   {number(len(rows))} registros", title)
     ws.merge_range("A2:I2", "Mensagens salvas dos vídeos com coleta no período   •   "+scope(data)[1])
     ws.write_row(3, 0, ["Conversa", "Tipo", "Autor", "Publicação", "Texto", "Vídeo", "ID do vídeo",
                         "ID da mensagem", "ID do comentário original"], head)
@@ -364,7 +364,7 @@ def comparison(d, videos, fmt):
             head = wb.add_format(dict(bold=True,bg_color=PURPLE,font_color="white",valign="vcenter",text_wrap=True))
             stat = wb.add_format(dict(num_format="#,##0",valign="vcenter",align="center"))
             text = wb.add_format(dict(valign="vcenter",align="center"))
-            ws.merge_range(0,0,0,len(videos),"YouTrack    /    "+name,head)
+            ws.merge_range(0,0,0,len(videos),"Channelfy    /    "+name,head)
             ws.merge_range(1,0,1,len(videos),caption)
             ws.set_row(0,32)
             ws.set_row(3,86)
@@ -387,7 +387,7 @@ def comparison(d, videos, fmt):
     doc = canvas.Canvas(out,pagesize=(WIDTH,HEIGHT)) if fmt=="pdf" else None
     p = Page(doc)
     p.rect(0,0,WIDTH,7,PURPLE)
-    p.text(40,55,"YouTrack   /   Comparação de vídeos",22,PURPLE,True)
+    p.text(40,55,"Channelfy   /   Comparação de vídeos",22,PURPLE,True)
     p.text(40,97,name,25,INK,True)
     p.text(40,126,caption,14,MUTED)
     w = 920/len(videos)

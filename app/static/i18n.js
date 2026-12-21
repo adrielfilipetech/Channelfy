@@ -1,9 +1,9 @@
 const catalog = await fetch('/static/interface.json').then(response => response.json())
 const locales = {pt:'pt-BR', en:'en-US', es:'es-ES', fr:'fr-FR'}
-const storageKey = 'youtrack.language'
+const storageKey = 'channelfy.language'
 let language = 'pt'
 try {
-  const saved = localStorage.getItem(storageKey)
+  const saved = localStorage.getItem(storageKey) ?? localStorage.getItem('youtrack.language')
   if (Object.hasOwn(locales, saved)) language = saved
 } catch { /* Private browsing may disable local storage. */ }
 

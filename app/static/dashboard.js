@@ -254,7 +254,7 @@ function render(live=false){
   const opened=live?[...document.querySelectorAll('.conversation details[open]')].map(el=>el.dataset.thread):[]
   const scroll=live?[...document.querySelectorAll('.threads,.table-wrap')].map(el=>[el.scrollLeft,el.scrollTop]):[]
   if(live&&page==='settings'){frame();return}
-  document.title='YouTrack · '+pages[page][0]
+  document.title='Channelfy · '+pages[page][0]
   frame()
   $('#content').innerHTML=heading()+'<div class="stack">'+body()+'</div>'
   if(searchInput&&$('#search')){
@@ -347,7 +347,7 @@ async function download(fmt){
   const include=withComments&&!data.demo
   if(include)params.set('comments','1')
   const ext=include&&fmt==='png'?'zip':fmt
-  const filename=`youtrack-${data.video||data.channel}-${data.start}-${data.end}${include?'-comentarios':''}.${ext}`
+  const filename=`channelfy-${data.video||data.channel}-${data.start}-${data.end}${include?'-comentarios':''}.${ext}`
   notify(tr("generating_report"))
   const res=await fetch('/api/export/'+fmt+'?'+params)
   if(!res.ok)throw Error(translate((await res.json().catch(()=>null))?.error)||tr("export_failed"))
@@ -613,7 +613,7 @@ function variants(){
   const versions=data.variants||[], total=versions.reduce((sum,a)=>sum+a.hits,0)
   return `<section class="card panel"><div class="between"><h2>${tr('thumbnail_history')}</h2>
     <small>${fmt(total)} ${tr('observations_in_period')}</small></div>
-    <p>${tr('frequency_in_youtrack_checks_youtube_measu')}</p>
+    <p>${tr('frequency_in_channelfy_checks_youtube_measu')}</p>
     <div class="variants">${versions.map((a,i)=>`<div>
       <img loading="lazy" alt="${tr('thumbnail')} ${i+1}" src="/api/thumbnail/${a.id}">
       <div class="between"><strong>${tr('version')} ${i+1}</strong><b>${(100*a.hits/total).toLocaleString(locale,{maximumFractionDigits:1})}%</b></div>
@@ -630,7 +630,7 @@ async function backup(b){
     if(!res.ok)throw Error(tr("backup_failed"))
     const a=document.createElement('a')
     a.href=URL.createObjectURL(await res.blob())
-    a.download=res.headers.get('Content-Disposition')?.match(/youtrack-[0-9-]+\.dump/)?.[0]||'youtrack.dump'
+    a.download=res.headers.get('Content-Disposition')?.match(/channelfy-[0-9-]+\.dump/)?.[0]||'channelfy.dump'
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
     notify(tr("backup_created_and_verified"))
   }finally{b.disabled=false}

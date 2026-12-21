@@ -1,10 +1,10 @@
-# YouTrack
+# Channelfy
 
 A local YouTube dashboard built with Flask, PostgreSQL and AiraKit. Track channels and new uploads, compare up to four videos, review comment threads and export PDF, Excel or PNG reports.
 
-![YouTrack dashboard showing 28 days of fictional channel metrics and top videos](docs/dashboard.png)
+![Channelfy dashboard showing 28 days of fictional channel metrics and top videos](docs/dashboard.png)
 
-*Pinguim em Código is a fictional channel. All data shown is simulated.*
+*Design Lab is a fictional channel. All data shown is simulated.*
 
 ## Run locally
 

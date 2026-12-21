@@ -355,7 +355,7 @@ class Integration(unittest.TestCase):
     def test_live_commit(self):
         self.add()
         with db.connect() as listener:
-            listener.execute('LISTEN youtrack_events')
+            listener.execute('LISTEN channelfy_events')
             listener.commit()
             self.at += timedelta(minutes=1)
             db.collect(channel_id=CID)

@@ -185,7 +185,7 @@ def export(fmt):
         suffix = "-comentarios"
         if fmt == "png":
             writer, mime, fmt = reports.png_bundle, "application/zip", "zip"
-    name = f"youtrack-{data['video'] or data['channel']}-{data['start']}-{data['end']}{suffix}.{fmt}"
+    name = f"channelfy-{data['video'] or data['channel']}-{data['start']}-{data['end']}{suffix}.{fmt}"
     return send_file(io.BytesIO(writer(data, metric)), as_attachment=True, download_name=name, mimetype=mime)
 
 
@@ -229,7 +229,7 @@ def backup():
     except (OSError,subprocess.SubprocessError):
         out.close()
         raise yt.Problem("Não foi possível gerar e validar o backup.")
-    filename=db.now().astimezone(db.TZ).strftime("youtrack-%Y-%m-%d-%H%M%S.dump")
+    filename=db.now().astimezone(db.TZ).strftime("channelfy-%Y-%m-%d-%H%M%S.dump")
     return send_file(out,mimetype="application/octet-stream",as_attachment=True,download_name=filename)
 
 
@@ -262,7 +262,7 @@ def events():
     def stream():
         with db.connect() as conn:
             conn.autocommit = True
-            conn.execute("LISTEN youtrack_events")
+            conn.execute("LISTEN channelfy_events")
             yield "retry: 3000\ndata: ready\n\n"
             while True:
                 for notice in conn.notifies(timeout=10, stop_after=1):

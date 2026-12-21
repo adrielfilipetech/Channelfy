@@ -1385,11 +1385,11 @@
     "es": "observaciones del período",
     "fr": "observations sur la période"
   },
-  "frequency_in_youtrack_checks_youtube_measu": {
-    "pt": "Frequência nas consultas do YouTrack. As impressões dos espectadores são medidas separadamente pelo YouTube.",
-    "en": "Frequency in YouTrack checks. YouTube measures viewer impressions separately.",
-    "es": "Frecuencia en consultas de YouTrack. YouTube mide las impresiones de espectadores por separado.",
-    "fr": "Fréquence dans les relevés YouTrack. YouTube mesure séparément les impressions des spectateurs."
+  "frequency_in_channelfy_checks_youtube_measu": {
+    "pt": "Frequência nas consultas do Channelfy. As impressões dos espectadores são medidas separadamente pelo YouTube.",
+    "en": "Frequency in Channelfy checks. YouTube measures viewer impressions separately.",
+    "es": "Frecuencia en consultas de Channelfy. YouTube mide las impresiones de espectadores por separado.",
+    "fr": "Fréquence dans les relevés Channelfy. YouTube mesure séparément les impressions des spectateurs."
   },
   "thumbnail": {
     "pt": "Miniatura",

@@ -82,9 +82,9 @@ def init():
         CREATE OR REPLACE FUNCTION notify_dashboard() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
           IF TG_TABLE_NAME = 'runs' THEN
-            PERFORM pg_notify('youtrack_events', 'channel:' || NEW.channel);
+            PERFORM pg_notify('channelfy_events', 'channel:' || NEW.channel);
           ELSE
-            PERFORM pg_notify('youtrack_events', 'video:' || NEW.id);
+            PERFORM pg_notify('channelfy_events', 'video:' || NEW.id);
           END IF;
           RETURN NEW;
         END $$;

@@ -1,13 +1,12 @@
-name: youtrack
+name: channelfy
 x-db: &db
-  POSTGRES_USER: youtrack
-  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-youtrack_local}
-  POSTGRES_DB: youtrack
+  POSTGRES_USER: channelfy
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-channelfy_local}
+  POSTGRES_DB: channelfy
   TZ: ${APP_TZ:-America/Sao_Paulo}
 
 x-app: &app
-  build: .
-  image: youtrack-local:1
+  image: channelfy-local:1
   environment:
     <<: *db
     PGHOST: db
@@ -29,11 +28,12 @@ services:
     volumes:
       - postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U youtrack -d youtrack"]
+      test: ["CMD-SHELL", "pg_isready -U channelfy -d channelfy"]
       interval: 4s
       timeout: 4s
       retries: 15
   web:
+    build: .
     <<: *app
     ports:
       - "127.0.0.1:${APP_PORT:-8740}:8000"
