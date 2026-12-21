@@ -209,6 +209,19 @@ function runsPanel(){
     <thead><tr><th>${tr('date_and_time')}</th><th>${tr('type')}</th><th>${tr('videos')}</th><th>${tr('status')}</th></tr></thead><tbody>
     ${data.runs.map(r=>`<tr><td>${date(r.at)} · ${r.at.slice(11,19)}</td><td>${r.origin}</td><td>${fmt(r.count)}</td><td>${r.error?`<span class="danger">${esc(r.error)}</span>`:`<span class="badge-kit badge-kit--success">${tr('completed')}</span>`}</td></tr>`).join('')}</tbody></table></div></section>`
 }
+async function showBackups(){
+  const box=$('#backupInventory')
+  try{
+    const {files,limit}=await api('backups')
+    const size=new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:2})
+    box.innerHTML=`<div class="between"><strong>${tr('automatic_backups')}</strong><strong>${files.length} / ${limit}</strong></div>
+      <p>${tr('backup_rotation')}</p>
+      ${files.map(f=>`<div class="between"><span>${esc(f.name)}</span><strong>${size.format(f.bytes/1000000)} MB</strong></div>`).join('')}`
+  }catch{
+    box.textContent=tr('backup_list_failed')
+  }
+}
+
 function settingsPanel(){
   return languagePicker()+`<section class="card panel"><h2>${tr('youtube_connection')}</h2>
     <div class="row-item between"><div><strong>YouTube Data API v3</strong>
@@ -221,6 +234,7 @@ function settingsPanel(){
     <div class="row-item between"><strong>${tr('time_zone')}</strong>${data.zone}</div>
     <div class="row-item between"><strong>${tr('videos_per_channel')}</strong>${channel()?modeLabel(channel()):data.recent+' '+tr('most_recent')}</div>
     <div class="row-item between"><div><strong>${tr('postgresql_backup')}</strong><p>${tr('daily_at_03_00_backups_folder')}</p><p>${tr('includes_all_channels_comments_and_thumbna')}</p></div>${btn('backup',tr("download_backup"),'Download','compact')}</div>
+    <div class="row-item" id="backupInventory" aria-live="polite"></div>
     <div class="row-item between"><strong>${tr('appearance')}</strong>${btn('theme',tr("toggle_theme"),'Sun','compact')}</div></section>`
 }
 function body(){
@@ -253,10 +267,11 @@ function render(live=false){
   const searchInput=live&&$('#search:focus')
   const opened=live?[...document.querySelectorAll('.conversation details[open]')].map(el=>el.dataset.thread):[]
   const scroll=live?[...document.querySelectorAll('.threads,.table-wrap')].map(el=>[el.scrollLeft,el.scrollTop]):[]
-  if(live&&page==='settings'){frame();return}
+  if(live&&page==='settings'){frame();showBackups();return}
   document.title='Channelfy · '+pages[page][0]
   frame()
   $('#content').innerHTML=heading()+'<div class="stack">'+body()+'</div>'
+  if(page==='settings')showBackups()
   if(searchInput&&$('#search')){
     $('#search').focus({preventScroll:true})
     $('#search').setSelectionRange(searchInput.selectionStart,searchInput.selectionEnd)

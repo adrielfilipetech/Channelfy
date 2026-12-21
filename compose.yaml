@@ -9,6 +9,7 @@ x-app: &app
   image: channelfy-local:1
   environment:
     <<: *db
+    BACKUP_LIMIT: ${BACKUP_LIMIT:-2}
     PGHOST: db
     YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
     KEY_FILE: /config/youtube.key
@@ -35,6 +36,9 @@ services:
   web:
     build: .
     <<: *app
+    volumes:
+      - config:/config
+      - ./backups:/backups:ro
     ports:
       - "127.0.0.1:${APP_PORT:-8740}:8000"
     healthcheck:
@@ -47,7 +51,9 @@ services:
     command: ["python", "-m", "app.worker"]
   backup:
     image: postgres:17-alpine
-    environment: *db
+    environment:
+      <<: *db
+      BACKUP_LIMIT: ${BACKUP_LIMIT:-2}
     depends_on:
       db:
         condition: service_healthy

@@ -213,6 +213,27 @@ def thumbnail(art):
     return send_file(io.BytesIO(row["picture"]),mimetype="image/jpeg")
 
 
+@app.get("/api/backups")
+def backup_inventory():
+    import os
+    import re
+    import stat
+
+    files = []
+    with os.scandir("/backups") as entries:
+        for entry in entries:
+            if not re.fullmatch(r"(channelfy|youtrack)-[0-9]{4}-[0-9]{2}-[0-9]{2}\.dump", entry.name):
+                continue
+            try:
+                info = entry.stat(follow_symlinks=False)
+            except FileNotFoundError:
+                continue  # Rotated while listing.
+            if stat.S_ISREG(info.st_mode):
+                files.append(dict(name=entry.name, bytes=info.st_size))
+    files.sort(key=lambda item: item["name"].split("-", 1)[1], reverse=True)
+    return jsonify(limit=int(os.environ.get("BACKUP_LIMIT", "2")), files=files)
+
+
 @app.post("/api/backup")
 def backup():
     import os

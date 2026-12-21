@@ -647,6 +647,24 @@
     "es": "Copia de PostgreSQL",
     "fr": "Sauvegarde PostgreSQL"
   },
+  "automatic_backups": {
+    "pt": "Backups automáticos armazenados",
+    "en": "Stored automatic backups",
+    "es": "Copias automáticas guardadas",
+    "fr": "Sauvegardes automatiques conservées"
+  },
+  "backup_rotation": {
+    "pt": "Ao atingir o limite, a próxima cópia validada substitui a mais antiga.",
+    "en": "At the limit, the next verified backup replaces the oldest.",
+    "es": "Al alcanzar el límite, la siguiente copia verificada sustituye a la más antigua.",
+    "fr": "Une fois la limite atteinte, la prochaine sauvegarde validée remplace la plus ancienne."
+  },
+  "backup_list_failed": {
+    "pt": "Não foi possível listar os backups.",
+    "en": "Could not list backups.",
+    "es": "No se pudieron listar las copias.",
+    "fr": "Impossible de lister les sauvegardes."
+  },
   "daily_at_03_00_backups_folder": {
     "pt": "Todos os dias às 03:00 · pasta backups",
     "en": "Daily at 03:00 · backups folder",
