@@ -1,4 +1,40 @@
 {
+  "dashboard": {
+    "pt": "Painel",
+    "en": "Dashboard",
+    "es": "Panel",
+    "fr": "Tableau de bord"
+  },
+  "previous_channel": {
+    "pt": "Canal anterior",
+    "en": "Previous channel",
+    "es": "Canal anterior",
+    "fr": "Chaîne précédente"
+  },
+  "next_channel": {
+    "pt": "Próximo canal",
+    "en": "Next channel",
+    "es": "Canal siguiente",
+    "fr": "Chaîne suivante"
+  },
+  "pause_slides": {
+    "pt": "Pausar",
+    "en": "Pause",
+    "es": "Pausar",
+    "fr": "Pause"
+  },
+  "resume_slides": {
+    "pt": "Retomar",
+    "en": "Resume",
+    "es": "Reanudar",
+    "fr": "Reprendre"
+  },
+  "recent_views": {
+    "pt": "Visualizações · últimas 28 coletas",
+    "en": "Views · last 28 snapshots",
+    "es": "Vistas · últimas 28 capturas",
+    "fr": "Vues · 28 derniers relevés"
+  },
   "interface_language": {
     "pt": "Idioma da interface",
     "en": "Interface language",

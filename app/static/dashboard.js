@@ -10,7 +10,7 @@ const stamp = s=>s?shortDate(s)+' · '+s.slice(11,16):'—'
 const offset = (s,n)=>new Date(Date.parse(s)+n*86400000).toISOString().slice(0,10)
 const interval = hours=>hours===1?tr("hourly"):hours<24?`${tr('every')} ${hours} ${tr('hours')}`:hours===24?tr("daily"):`${tr('every')} ${hours/24} ${tr('days')}`
 const pages = {
-  overview:[tr("overview"),'LayoutDashboard'], channels:[tr("channels"),'MonitorPlay'],
+  home:[tr("dashboard"),'LayoutDashboard'], overview:[tr("overview"),'ChartSpline'], channels:[tr("channels"),'MonitorPlay'],
   videos:[tr("videos"),'SquarePlay'], reports:[tr("reports"),'FileChartColumn'],
   runs:[tr("snapshots"),'Activity'], settings:[tr("settings"),'Settings']
 }
@@ -22,7 +22,7 @@ let preset=28
 const chosen=new Set()
 let withComments=false, recentTab=false, groupTab=''
 let visible=50
-let data, page='overview', metric='views', sortKey='views', desc=true, search='', seq=0, timer, loading=false
+let data, page='home', metric='views', sortKey='views', desc=true, search='', seq=0, timer, loading=false
 let query={}
 const channel = ()=>data.channels.find(c=>c.id===data.channel)
 const selected = ()=>data.video?data.catalog.find(v=>v.id===data.video):null
@@ -55,7 +55,8 @@ async function load(changes={},silent=false){
   if(preset){delete next.start;delete next.end;next.days=preset}
   else delete next.days
   try{
-    const out=await api('dashboard?'+new URLSearchParams(next))
+    const params=page==='home'?{home:1,channel:next.channel||''}:next
+    const out=await api('dashboard?'+new URLSearchParams(params))
     if(id!==seq) return
     if(data?.channel!==out.channel || data?.video!==out.video){
       chosen.clear();withComments=false
@@ -79,9 +80,9 @@ function ago(s){
   return n<1?tr("now"):n<60?relative(n,"minute"):n<1440?relative(Math.floor(n/60),"hour"):`${tr('on')} `+stamp(s)
 }
 function frame(){
-  const c=channel()
+  const c=page==='home'?null:channel()
   $('#nav').innerHTML=Object.entries(pages).map(([key,[name,i]],n)=>
-    (n===0?`<div class="section">${tr('main')}</div>`:n===4?`<div class="section">${tr('system')}</div>`:'')+
+    (n===0?`<div class="section">${tr('main')}</div>`:key==='runs'?`<div class="section">${tr('system')}</div>`:'')+
     `<a href="#${key}" ${page===key?'class="active" aria-current="page"':''}>${icon(i)}${name}</a>`).join('')
   $('#asideFoot').innerHTML=(data.demo?`<div class="demo-box">${icon('FlaskConical')}<strong>${tr('demo_mode')}</strong>
     <p>${tr('explore_the_dashboard_with_sample_data')}</p>${btn('connect',tr("connect_youtube"),'Plus')}</div>`:'')+
@@ -237,7 +238,43 @@ function settingsPanel(){
     <div class="row-item" id="backupInventory" aria-live="polite"></div>
     <div class="row-item between"><strong>${tr('appearance')}</strong>${btn('theme',tr("toggle_theme"),'Sun','compact')}</div></section>`
 }
+let featuredId='', paused=false, slideTimer
+function rotate(step){
+  const channels=data.channels
+  const i=channels.findIndex(c=>c.id===featuredId)
+  featuredId=channels[(i+step+channels.length)%channels.length].id
+  $('#spotlight').innerHTML=spotlight()
+  document.querySelectorAll('[data-show]').forEach(el=>el.classList.toggle('current',el.dataset.show===featuredId))
+}
+function startSlides(){
+  clearInterval(slideTimer)
+  if(paused||page!=='home'||data.channels.length<2)return
+  slideTimer=setInterval(()=>{
+    if(!document.hidden&&!modal.open&&$('#spotlight')&&!$('#spotlight:focus-within'))rotate(1)
+  },10000)
+}
+function spotlight(){
+  const i=data.channels.findIndex(c=>c.id===featuredId), c=data.channels[i]
+  return `<div class="between"><button class="channel" data-action="channel" data-value="${esc(c.id)}">${identity(c)}</button>
+    <small>${tr('last_snapshot')} · ${stamp(c.summary.at)}　${i+1} / ${data.channels.length}</small></div>
+    <div class="home-stats">${['views','subscribers','uploads'].map((k,j)=>`<div>
+      <div class="inline">${glyph(symbols[k],colors[j])}${data.labels[k]}</div><strong>${fmt(c.summary[k])}</strong></div>`).join('')}</div>
+    ${btn('channel',tr('overview'),'ArrowRight','compact',c.id)}`
+}
+function homePanel(){
+  if(!data.channels.some(c=>c.id===featuredId))featuredId=data.channels[0].id
+  const controls=data.channels.length>1?`<div class="inline">
+    ${ibtn('prevSlide','ChevronLeft',tr('previous_channel'))}
+    <button class="btn compact" data-action="pauseSlides">${paused?tr('resume_slides'):tr('pause_slides')}</button>
+    ${ibtn('nextSlide','ChevronRight',tr('next_channel'))}</div>`:''
+  return `<section class="card panel showcase"><div id="spotlight" aria-live="off">${spotlight()}</div>${controls}</section>
+    <section class="card panel"><div class="between"><h2>${tr('channels')} · ${data.channels.length}</h2><small>${tr('recent_views')}</small></div>
+    ${data.channels.map((c,i)=>`<button class="home-row ${c.id===featuredId?'current':''}" data-show="${esc(c.id)}" data-action="channel" data-value="${esc(c.id)}">
+      <span class="channel">${identity(c)}</span><span class="trend-line">${spark(c.trend,colors[0],'home'+i)}</span>
+      <strong>${fmt(c.summary.views)}</strong>${icon('ChevronRight')}</button>`).join('')}</section>`
+}
 function body(){
+  if(page==='home'&&data.channels.length)return homePanel()
   if(page==='settings')return settingsPanel()
   if(page==='channels' && (channel()||data.groups.length))return channelsPanel()
   if(!channel())return `<section class="card empty">${icon('MonitorPlay')}<h2>${tr('add_your_first_channel')}</h2>${tr('paste_a_handle_or_youtube_link_to_save_you')}${btn('add',tr("add_channel"),'Plus','btn_act')}</section>`
@@ -267,11 +304,12 @@ function render(live=false){
   const searchInput=live&&$('#search:focus')
   const opened=live?[...document.querySelectorAll('.conversation details[open]')].map(el=>el.dataset.thread):[]
   const scroll=live?[...document.querySelectorAll('.threads,.table-wrap')].map(el=>[el.scrollLeft,el.scrollTop]):[]
-  if(live&&page==='settings'){frame();showBackups();return}
+  if(live&&page==='settings'&&$('#backupInventory')){frame();showBackups();return}
   document.title='Channelfy · '+pages[page][0]
   frame()
   $('#content').innerHTML=heading()+'<div class="stack">'+body()+'</div>'
   if(page==='settings')showBackups()
+  if(!live||!slideTimer)startSlides()
   if(searchInput&&$('#search')){
     $('#search').focus({preventScroll:true})
     $('#search').setSelectionRange(searchInput.selectionStart,searchInput.selectionEnd)
@@ -381,6 +419,8 @@ function closeMenus(){
 function navigate(target,video=''){
   document.body.classList.remove('open')
   chosen.clear()
+  clearInterval(slideTimer)
+  slideTimer=null
   page=target
   search='';sortKey='views';desc=true;metric='views'
   if(location.hash!=='#'+page)history.pushState(null,'','#'+page)
@@ -389,7 +429,7 @@ function navigate(target,video=''){
 }
 function route(){
   const target=location.hash.slice(1)
-  return navigate(Object.hasOwn(pages,target)?target:'overview')
+  return navigate(Object.hasOwn(pages,target)?target:'home')
 }
 window.addEventListener('hashchange',route)
 document.addEventListener('keydown',e=>{
@@ -432,6 +472,12 @@ document.addEventListener('click',async e=>{
   const v=b.dataset.value
   try{
     switch(b.dataset.action){
+      case 'prevSlide':rotate(-1);startSlides();break
+      case 'nextSlide':rotate(1);startSlides();break
+      case 'pauseSlides':
+        paused=!paused
+        b.textContent=paused?tr('resume_slides'):tr('pause_slides')
+        startSlides();break
       case 'retry':return route()
       case 'menu':document.body.classList.add('open');break
       case 'closeMenu':document.body.classList.remove('open');break
@@ -499,30 +545,38 @@ document.addEventListener('click',async e=>{
 let stream, pending=false, refreshTimer, fetching=false
 route()
 function scheduleRefresh(){
+  if(pending&&!document.hidden&&refreshTimer)return
   pending=true
-  clearTimeout(refreshTimer)
   refreshTimer=setTimeout(refreshLive,120)
 }
 async function refreshLive(){
+  refreshTimer=null
   if(!pending||document.hidden)return
-  if(fetching||loading||!data||$('.popup:not([hidden])')){
+  if(fetching||loading||$('.popup:not([hidden])')){
     refreshTimer=setTimeout(refreshLive,300)
     return
   }
   pending=false
   const version=seq
-  await load({},true)
+  await load({},!!data)
   if(seq===version+1&&modal.open&&$('.comparison'))compare()
 }
 function listen(){
   stream?.close()
-  if(document.hidden||!window.EventSource)return
+  if(document.hidden)return
+  if(data)scheduleRefresh()
+  if(!window.EventSource)return
   stream=new EventSource('/api/events')
   stream.onmessage=({data:event})=>{
-    if(event==='ready'||event==='channel:'+data?.channel||event==='video:'+data?.video||
-       (page==='channels'&&event.startsWith('channel:')))scheduleRefresh()
+    if(event==='request'){
+      const counter=$('.usage b')
+      if(counter&&data)counter.textContent=fmt(++data.requests24)
+      return
+    }
+    if(event==='ready'||event.startsWith('channel:')||event.startsWith('video:'))scheduleRefresh()
   }
 }
+window.addEventListener('online',listen)
 document.addEventListener('visibilitychange',listen)
 window.addEventListener('pagehide',()=>stream?.close())
 window.addEventListener('pageshow',e=>{if(e.persisted)listen()})

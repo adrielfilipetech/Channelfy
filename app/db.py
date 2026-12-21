@@ -81,13 +81,17 @@ def init():
         );
         CREATE OR REPLACE FUNCTION notify_dashboard() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
-          IF TG_TABLE_NAME = 'runs' THEN
+          IF TG_TABLE_NAME = 'youtube_requests' THEN
+            PERFORM pg_notify('channelfy_events', 'request');
+          ELSIF TG_TABLE_NAME = 'runs' THEN
             PERFORM pg_notify('channelfy_events', 'channel:' || NEW.channel);
           ELSE
             PERFORM pg_notify('channelfy_events', 'video:' || NEW.id);
           END IF;
           RETURN NEW;
         END $$;
+        CREATE OR REPLACE TRIGGER notify_request AFTER INSERT ON youtube_requests
+          FOR EACH STATEMENT EXECUTE FUNCTION notify_dashboard();
         CREATE OR REPLACE TRIGGER notify_run AFTER INSERT ON runs
           FOR EACH ROW EXECUTE FUNCTION notify_dashboard();
         CREATE OR REPLACE TRIGGER notify_video AFTER UPDATE OF comment_due, thumb_due ON videos

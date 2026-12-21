@@ -80,6 +80,26 @@ def load(args, detail=False, include_comments=False):
         config["requests24"] = conn.execute("""
             SELECT count(*) AS total FROM youtube_requests WHERE at > now()-interval '24 hours'
         """).fetchone()["total"]
+        if args.get("home") == "1" and not detail:
+            # The carousel uses one batch of channel snapshots, independent of video filters.
+            recent = defaultdict(list)
+            if example:
+                recent[selected] = [r for r in demo.observations(now, now-timedelta(days=28), now+timedelta(days=1))
+                                    if not r["video"]]
+            else:
+                for row in conn.execute("""
+                    SELECT c.id, s.at, s.views, s.subscribers, s.uploads
+                    FROM channels c CROSS JOIN LATERAL (
+                        SELECT at, views, subscribers, uploads FROM samples
+                        WHERE channel=c.id AND video='' ORDER BY at DESC LIMIT 28
+                    ) s ORDER BY s.at"""):
+                    recent[row["id"]].append(row)
+            for ch in config["channels"]:
+                series = recent[ch["id"]][-28:]
+                ch["summary"] = serialize(series[-1]) if series else {}
+                ch["trend"] = [s["views"] for s in series]
+            config.update(labels=LABELS, video="", channel=selected if selected in recent else "")
+            return config
         if not channels and not selected:
             return config
         if selected not in [c["id"] for c in channels]:

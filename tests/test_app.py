@@ -362,3 +362,22 @@ class Integration(unittest.TestCase):
             events = list(listener.notifies(timeout=2,stop_after=1))
             self.assertTrue(any(e.payload=="channel:"+CID for e in events))
             self.assertEqual(self.dash()["count"],2)
+
+    def test_home_summary(self):
+        self.add()
+        self.at += timedelta(minutes=1)
+        self.views += 123
+        db.collect(channel_id=CID)
+        channel = self.dash(home="1")["channels"][0]
+        self.assertEqual(channel["summary"]["views"], self.views)
+        self.assertEqual(channel["trend"], [self.views-123, self.views])
+        self.assertEqual(channel["summary"]["uploads"], 40)
+
+    def test_request_notification(self):
+        with db.connect() as listener:
+            listener.execute("LISTEN channelfy_events")
+            listener.commit()
+            with db.connect() as writer:
+                writer.execute("INSERT INTO youtube_requests DEFAULT VALUES")
+            events = list(listener.notifies(timeout=2, stop_after=1))
+            self.assertIn("request", [event.payload for event in events])
