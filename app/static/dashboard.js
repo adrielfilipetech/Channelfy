@@ -387,7 +387,7 @@ function remove(id){
   },true)
 }
 function custom(){
-  const attrs=`min="${offset(data.today,-27)}" max="${data.today}"`
+  const attrs=`max="${data.today}"`
   dialog(tr("custom_period"),`<div class="form-row">${field('start',tr("start"),'date',attrs+` value="${data.start}"`)}${field('end',tr("end"),'date',attrs+` value="${data.end}"`)}</div><p>${tr('select_a_single_day_for_hourly_data')}</p>`,
     tr("apply_range"),async v=>{
       if(v.start>v.end)throw Error(tr("start_date_must_precede_end_date"))

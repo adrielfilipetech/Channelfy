@@ -642,10 +642,10 @@
     "fr": "Données et confidentialité"
   },
   "public_youtube_snapshots_stay_in_local_pos": {
-    "pt": "O servidor consulta canais e vídeos públicos do YouTube e guarda as leituras no PostgreSQL local por até 28 dias. A chave fica fora do banco. Para apagar o histórico de um canal, remova-o em Canais. As últimas duas cópias diárias podem conter esse histórico.",
-    "en": "Public YouTube snapshots stay in local PostgreSQL for up to 28 days. The key is separate. Remove a channel in Channels to erase its history. The last two daily backups may still contain it.",
-    "es": "Las capturas públicas se guardan en PostgreSQL local hasta 28 días. La clave se guarda aparte. Elimina un canal en Canales para borrar su historial. Las dos últimas copias pueden conservarlo.",
-    "fr": "Les relevés publics restent dans PostgreSQL local pendant 28 jours maximum. La clé est séparée. Supprimez une chaîne dans Chaînes pour effacer son historique. Les deux dernières sauvegardes peuvent encore le contenir."
+    "pt": "O servidor consulta canais e vídeos públicos do YouTube e guarda as leituras no PostgreSQL local sem prazo de exclusão automática. A chave fica fora do banco. Para apagar o histórico de um canal, remova-o em Canais. As últimas duas cópias diárias podem conter esse histórico.",
+    "en": "Public YouTube snapshots stay in local PostgreSQL indefinitely. The key is separate. Remove a channel in Channels to erase its history. The last two daily backups may still contain it.",
+    "es": "Las capturas públicas se guardan en PostgreSQL local sin fecha de caducidad. La clave se guarda aparte. Elimina un canal en Canales para borrar su historial. Las dos últimas copias pueden conservarlo.",
+    "fr": "Les relevés publics restent dans PostgreSQL local sans limite de durée. La clé est séparée. Supprimez une chaîne dans Chaînes pour effacer son historique. Les deux dernières sauvegardes peuvent encore le contenir."
   },
   "youtube_terms": {
     "pt": "Termos do YouTube",
@@ -1787,11 +1787,11 @@
     "es": "Introduce fechas válidas.",
     "fr": "Indiquez des dates valides."
   },
-  "choose_a_range_within_the_last_28_days": {
-    "pt": "Selecione um período dentro dos últimos 28 dias.",
-    "en": "Choose a range within the last 28 days.",
-    "es": "Elige un período en los últimos 28 días.",
-    "fr": "Choisissez une période dans les 28 derniers jours."
+  "choose_a_valid_range_through_today": {
+    "pt": "Selecione um período válido até hoje.",
+    "en": "Choose a valid range ending today or earlier.",
+    "es": "Elige un período válido hasta hoy.",
+    "fr": "Choisissez une période valide jusqu’à aujourd’hui."
   },
   "database_access_error": {
     "pt": "Erro de acesso ao banco de dados.",

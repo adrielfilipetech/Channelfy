@@ -209,12 +209,17 @@ class Integration(unittest.TestCase):
             with self.assertRaises(yt.Problem):
                 db.collect(channel_id=CID)
             c.execute("UPDATE samples SET at=now()-interval '29 days'")
-        db.purge()
+            c.execute("UPDATE channels SET last_at=now()-interval '29 days'")
+            c.execute("UPDATE videos SET seen=now()-interval '29 days'")
+        db.pause_expired_tracking()
+        old = self.dash(start="2020-01-01")
+        self.assertGreater(old["count"], 0)
+        self.assertTrue(old["catalog"])
         self.assertEqual(self.dash()["count"],0)
         self.assertEqual(self.client.get("/api/export/pdf").status_code,400)
 
     def test_invalid_parameters(self):
-        self.assertEqual(self.client.get("/api/dashboard?start=2020-01-01").status_code,400)
+        self.assertEqual(self.client.get("/api/dashboard?start=2020-01-01&end=2019-12-31").status_code,400)
         self.assertEqual(self.client.post("/api/channels",json={"target":CID,"hours":0}).status_code,400)
         self.assertEqual(self.client.post("/api/channels",json={},headers={"Origin":"https://example.com"}).status_code,403)
         self.mock.assert_not_called()
@@ -324,7 +329,7 @@ class Integration(unittest.TestCase):
         self.assertEqual(datetime.fromisoformat(v["auto_until"]),self.at+timedelta(days=1))
         with db.connect() as c:
             c.execute("UPDATE videos SET auto_until=now() WHERE id=%s",(new_id,))
-        db.purge()
+        db.pause_expired_tracking()
         self.assertTrue(next(x for x in self.dash()["catalog"] if x["id"]==new_id)["paused"])
 
     def test_thumbnail_counts_and_comparison(self):

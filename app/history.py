@@ -14,10 +14,10 @@ def period(args, today):
     try:
         end = date.fromisoformat(args.get("end") or today.isoformat())
         start = date.fromisoformat(args.get("start") or (end - timedelta(days=27)).isoformat())
-    except ValueError:
+    except (ValueError, OverflowError):
         raise yt.Problem("Informe datas válidas.") from None
-    if not today - timedelta(days=27) <= start <= end <= today:
-        raise yt.Problem("Selecione um período dentro dos últimos 28 dias.")
+    if not start <= end <= today:
+        raise yt.Problem("Selecione um período válido até hoje.")
     return start, end
 
 

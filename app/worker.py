@@ -5,7 +5,7 @@ from threading import Thread
 
 
 def tick():
-    db.purge()
+    db.pause_expired_tracking()
     with db.connect() as conn:
         due = conn.execute("SELECT id FROM channels WHERE next_at <= now() ORDER BY next_at").fetchall()
     for channel in due:

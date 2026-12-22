@@ -20,7 +20,7 @@ The dashboard refreshes when PostgreSQL commits new snapshots. This does not cha
 
 ## Data and backups
 
-- Keep Docker running for scheduled checks. Public snapshots expire after 28 days. Thumbnail frequency measures local observations, not viewer impressions.
+- Keep Docker running for scheduled checks. History is kept indefinitely unless you remove the channel. The dashboard defaults to 28 days. Use a custom range for older data. Thumbnail frequency measures local observations, not viewer impressions.
 - Download a PostgreSQL dump from Settings or use the daily 03:00 backup in `backups/` (default time zone `America/Sao_Paulo`). The API key is stored separately.
 - Settings lists automatic backups and their sizes in MB. Set `BACKUP_LIMIT` in `.env` to a positive integer (default 2), then run `docker compose up -d`. After each validated daily backup, only the newest configured number of daily files are kept. Manual downloads are separate.
 - Intended for private localhost use. Never commit secrets, backups or exports.

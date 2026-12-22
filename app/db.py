@@ -212,15 +212,10 @@ def save_videos(db, channel_id, videos, pinned):
                     st.get("likeCount"), st.get("commentCount")))
 
 
-def purge():
+def pause_expired_tracking():
     with connect() as db:
         db.execute("""UPDATE videos SET paused=true,cadence=NULL,due=NULL,pinned=false
                       WHERE auto_until <= now() AND NOT paused""")
-        db.execute("DELETE FROM youtube_requests WHERE at < now()-interval '24 hours'")
-        db.execute("DELETE FROM sightings WHERE at < now()-interval '28 days'")
-        db.execute("DELETE FROM artwork a WHERE NOT EXISTS(SELECT 1 FROM sightings WHERE art=a.id)")
-        for table, column in (("messages","seen"), ("samples", "at"), ("runs", "at"), ("videos", "seen"), ("channels", "last_at")):
-            db.execute(f"DELETE FROM {table} WHERE {column} < now() - interval '28 days'")
 
 
 def individual(channel):
