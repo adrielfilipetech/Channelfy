@@ -57,7 +57,59 @@ def messages(conn, ids, preview=False):
     return [serialize(r) for r in rows]
 
 
-def load(args, detail=False, include_comments=False):
+def rankings(conn, now, channel=None, example=False):
+    """Rank cumulative totals and the last ten releases with launch data."""
+    launches = defaultdict(list)
+    top = []
+    if example:
+        channels, videos, _ = demo.data(now)
+        cid = channels[0]["id"]
+        points = defaultdict(list)
+        for row in demo.observations(now, now-timedelta(days=56), now+timedelta(days=1)):
+            points[row["video"]].append(row)
+        for v in sorted(videos, key=lambda v: v["published"], reverse=True):
+            samples = points[v["id"]]
+            if samples:
+                top.append(serialize({**v, **samples[-1]}))
+            cutoff = v["published"] + timedelta(days=channels[0]["launch_days"])
+            early = [r for r in samples if r["at"] <= cutoff]
+            if early:
+                launches[cid].append(serialize({**v, **early[-1]}))
+        top.sort(key=lambda v: -v["views"])
+    else:
+        for row in conn.execute("""
+            SELECT c.id AS channel, ranked.* FROM channels c
+            CROSS JOIN LATERAL (
+                SELECT v.id, v.title, v.image, v.published, last_read.*
+                FROM videos v CROSS JOIN LATERAL (
+                    SELECT at, views, likes, comments FROM samples
+                    WHERE channel=c.id AND video=v.id AND views IS NOT NULL
+                      AND at BETWEEN v.published AND v.published+c.launch_days*interval '1 day'
+                      AND at<=%s ORDER BY at DESC LIMIT 1
+                ) last_read
+                WHERE v.channel=c.id AND v.published<=%s
+                ORDER BY v.published DESC, v.id LIMIT 10
+            ) ranked WHERE c.launch_days>0 AND c.id=coalesce(%s,c.id)
+            ORDER BY ranked.published DESC, ranked.id
+        """, (now, now, channel)):
+            launches[row["channel"]].append(serialize(row))
+        if channel:
+            top = [serialize(r) for r in conn.execute("""
+                SELECT v.id, v.title, v.image, v.published, last_read.*
+                FROM videos v CROSS JOIN LATERAL (
+                    SELECT at, views, likes, comments FROM samples
+                    WHERE channel=v.channel AND video=v.id AND views IS NOT NULL AND at<=%s
+                    ORDER BY at DESC LIMIT 1
+                ) last_read
+                WHERE v.channel=%s AND (v.published IS NULL OR v.published<=%s)
+                ORDER BY last_read.views DESC, v.published DESC NULLS LAST, v.id LIMIT 10
+            """, (now, channel, now))]
+    for cid, releases in launches.items():
+        launches[cid] = sorted(releases[:10], key=lambda v: -v["views"])
+    return top[:10], launches
+
+
+def load(args, detail=False, include_comments=False, comparison=False):
     now = db.now().astimezone(db.TZ)
     start, end = period(args, now.date())
     days = (end-start).days+1
@@ -94,7 +146,11 @@ def load(args, detail=False, include_comments=False):
                         WHERE channel=c.id AND video='' ORDER BY at DESC LIMIT 28
                     ) s ORDER BY s.at"""):
                     recent[row["id"]].append(row)
+            _, launches = rankings(conn, now, example=example)
             for ch in config["channels"]:
+                releases = launches[ch["id"]]
+                ch["launch_leader"] = releases[0] if releases else None
+                ch["launch_count"] = len(releases)
                 series = recent[ch["id"]][-28:]
                 ch["summary"] = serialize(series[-1]) if series else {}
                 ch["trend"] = [s["views"] for s in series]
@@ -104,6 +160,25 @@ def load(args, detail=False, include_comments=False):
             return config
         if selected not in [c["id"] for c in channels]:
             raise yt.Problem("Canal não encontrado.")
+        if comparison and not example:
+            rows = conn.execute("""
+                SELECT v.id,v.title,v.image,v.published,v.channel,c.title AS creator,
+                       latest.*,thumb.thumbnail_id
+                FROM videos v JOIN channels c ON c.id=v.channel
+                CROSS JOIN LATERAL (
+                    SELECT at,views,likes,comments FROM samples
+                    WHERE video=v.id AND at>=%s AND at<%s ORDER BY at DESC LIMIT 1
+                ) latest
+                LEFT JOIN LATERAL (
+                    SELECT a.id AS thumbnail_id FROM artwork a JOIN sightings s ON s.art=a.id
+                    WHERE a.video=v.id AND s.at>=%s AND s.at<%s ORDER BY s.at DESC LIMIT 1
+                ) thumb ON true
+                ORDER BY v.channel=%s DESC,c.title,v.published DESC
+            """,(first,stop,first,stop,selected)).fetchall()
+            return dict(config, videos=[serialize(r) for r in rows], labels=LABELS, catalog=[])
+        if not video and not detail:
+            config["top_videos"], launches = rankings(conn, now, selected, example)
+            config["launches"] = launches[selected]
         if example:
             rows = demo.observations(now, previous, stop)
         else:
@@ -145,6 +220,9 @@ def load(args, detail=False, include_comments=False):
         last = points[-1]
         items.append(serialize(dict(**v, at=last["at"], views=last["views"], comments=last["comments"],
                                     likes=last["likes"], trend=[p["views"] for p in group(points, days==1)])))
+    if comparison and example:
+        for item in items:
+            item["creator"] = channels[0]["title"]
     items.sort(key=lambda v: v["views"] if v["views"] is not None else -1, reverse=True)
     metrics = ["views", "likes", "comments"] if video else ["views", "subscribers", "uploads"]
     raw = current[video]

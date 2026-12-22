@@ -309,6 +309,29 @@ class Integration(unittest.TestCase):
         with zipfile.ZipFile(BytesIO(export("png",video=VID,comments=1))) as z:
             self.assertEqual(set(z.namelist()),{"resumo.png","comentarios.xlsx"})
 
+    def test_channel_and_launch_rankings(self):
+        self.add()
+        with db.connect() as c:
+            c.execute("UPDATE channels SET launch_days=1 WHERE id=%s", (CID,))
+            c.execute("UPDATE videos SET published=%s WHERE id=%s", (self.at-timedelta(days=40), VID))
+            for i in range(11):
+                published = self.at-timedelta(days=i+3)
+                vid = f"release{i}"
+                c.execute("INSERT INTO videos(id,channel,title,published,seen) VALUES (%s,%s,%s,%s,%s)",
+                          (vid, CID, vid, published, self.at))
+                for hours, views in [(12, i+1), (24, i+10), (25, 1000-i)]:
+                    c.execute("INSERT INTO samples(channel,video,at,views) VALUES (%s,%s,%s,%s)",
+                              (CID, vid, published+timedelta(hours=hours), views))
+        data = self.dash(days=1)
+        self.assertEqual([v["id"] for v in data["top_videos"]], [f"release{i}" for i in range(10)])
+        self.assertEqual([v["views"] for v in data["launches"]], list(range(19, 9, -1)))
+        home = self.dash(home=1)["channels"][0]
+        self.assertEqual(home["launch_count"], 10)
+        self.assertEqual(home["launch_leader"], data["launches"][0])
+        self.client.patch("/api/channels/"+CID, json={"launch_days":0})
+        self.assertEqual(self.dash()["launches"], [])
+        self.assertIsNone(self.dash(home=1)["channels"][0]["launch_leader"])
+
     def test_launch_window(self):
         self.add()
         new_id = "ABC00000000"
@@ -331,6 +354,40 @@ class Integration(unittest.TestCase):
             c.execute("UPDATE videos SET auto_until=now() WHERE id=%s",(new_id,))
         db.pause_expired_tracking()
         self.assertTrue(next(x for x in self.dash()["catalog"] if x["id"]==new_id)["paused"])
+
+    def test_compare_two_links_without_saved_channels(self):
+        ids = [VID, "01234567890"]
+        items = [dict(id=i, snippet=dict(title=i, channelTitle="Artista")) for i in ids]
+        with patch.object(yt, "get_key", return_value="test"), patch.object(yt, "api", return_value=items):
+            response = self.client.get("/api/compare/xlsx",query_string={"id":ids,"external":ids})
+            self.assertEqual(response.status_code,200)
+            self.assertEqual(self.dash()["channels"],[])
+
+    def test_compare_public_links(self):
+        self.add()
+        other = "01234567890"
+        with patch.object(yt, "api", return_value=[dict(id=other, snippet=dict(
+                title="Clipe", channelTitle="Artista"), statistics={"viewCount":"123"})]):
+            result = self.client.post("/api/comparison-videos",json={"target":"youtu.be/"+other})
+            self.assertEqual(result.json["views"],123)
+            self.assertIsNone(result.json["likes"])
+            for fmt in ("xlsx","pdf","png"):
+                response = self.client.get("/api/compare/"+fmt,query_string={"id":[VID,other],"external":other})
+                self.assertEqual(response.status_code,200)
+        self.assertNotIn(other,[v["id"] for v in self.dash()["catalog"]])
+
+    def test_compare_multiple_channels(self):
+        self.add()
+        with db.connect() as c:
+            c.execute("""INSERT INTO channels(id,title,hours,last_at,next_at)
+                         VALUES ('other','Outro canal',1,now(),now())""")
+            db.save_videos(c,"other",[{"id":str(i),"snippet":{"title":str(i)},
+                           "statistics":{"viewCount":"50"}} for i in range(4)],set())
+        rows = self.client.get("/api/comparison-videos").json
+        self.assertEqual(sum(v["creator"]=="Outro canal" for v in rows),4)
+        for fmt in ("xlsx","pdf","png"):
+            response = self.client.get("/api/compare/"+fmt,query_string={"id":[VID,"0","1","2","3"]})
+            self.assertEqual(response.status_code,200)
 
     def test_thumbnail_counts_and_comparison(self):
         from app import thumbnails

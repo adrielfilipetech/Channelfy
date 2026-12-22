@@ -350,7 +350,12 @@ def png_bundle(data, metric):
 
 
 def comparison(d, videos, fmt):
-    name, caption = scope(d)
+    if any(v.get("external") for v in videos):
+        caption = "YouTube • Dados de links consultados na exportação. Consulte a data de cada leitura."
+    else:
+        _, caption = scope(d)
+    creators = {v["creator"] for v in videos}
+    name = next(iter(creators)) if len(creators)==1 else "Vários canais"
     keys = ("views","likes","comments")
     out = BytesIO()
     if fmt == "xlsx":
@@ -379,45 +384,52 @@ def comparison(d, videos, fmt):
                     ws.insert_image(10,i,"miniatura.jpg",{"image_data":BytesIO(v["picture"]),
                                                          "x_offset":18,"y_offset":4,
                                                          "x_scale":0.8,"y_scale":0.8})
-                ws.write_string(3,i,v["title"],head)
+                ws.write_string(3,i,v["creator"]+" • "+v["title"],head)
                 ws.write_column(4,i,[v["id"],date(v["published"]) if v["published"] else "—",
                                      date(v["at"],"%d/%m/%Y %H:%M")],text)
                 ws.write_column(7,i,[v[k] if v[k] is not None else "—" for k in keys],stat)
         return out.getvalue()
     doc = canvas.Canvas(out,pagesize=(WIDTH,HEIGHT)) if fmt=="pdf" else None
-    p = Page(doc)
-    p.rect(0,0,WIDTH,7,PURPLE)
-    p.text(40,55,"Channelfy   /   Comparação de vídeos",22,PURPLE,True)
-    p.text(40,97,name,25,INK,True)
-    p.text(40,126,caption,14,MUTED)
-    w = 920/len(videos)
-    for i,v in enumerate(videos):
-        x = 40+i*w
-        p.rect(x,160,w-10,550,"#f5f3ff",12)
-        p.text(x+14,193,v["id"],13,PURPLE,True)
-        if v.get("picture"):
-            if doc:
-                doc.drawImage(ImageReader(BytesIO(v["picture"])), x+14, HEIGHT-312,192,108)
-            else:
-                with Image.open(BytesIO(v["picture"])) as img:
-                    p.image.paste(img.resize((384,216)),(int((x+14)*2),408))
-        for j,line in enumerate(simpleSplit(v["title"],"Inter1",13,w-40)[:6]):
-            p.text(x+14,333+j*15,line,13,INK,True,w-38)
-        published = date(v["published"]) if v.get("published") else "—"
-        p.text(x+14,433,"Publicação • "+published,12,MUTED)
-        p.text(x+14,451,"Coleta de "+date(v["at"],"%d/%m às %H:%M"),12,MUTED)
-        for j,k in enumerate(keys):
-            y=483+j*78
-            p.text(x+14,y,d["labels"][k],14,MUTED)
-            p.text(x+14,y+32,number(v[k]),18,INK,True,w-33)
-            p.rect(x+14,y+46,w-40,6,LINE,3)
-            peak = max([1]+[r[k] or 0 for r in videos])
-            if v[k]:
-                p.rect(x+14,y+46,(w-40)*v[k]/peak,6,PURPLE,2)
-    p.text(40,750,"Totais na última leitura do período. O traço indica um valor indisponível.",13,MUTED)
+    if not doc:
+        image = Image.new("RGB", (WIDTH*2, HEIGHT*2*((len(videos)+3)//4)), "white")
+    for offset in range(0,len(videos),4):
+        batch = videos[offset:offset+4]
+        p = Page(doc)
+        p.rect(0,0,WIDTH,7,PURPLE)
+        p.text(40,55,"Channelfy   /   Comparação de vídeos",22,PURPLE,True)
+        p.text(40,97,name,25,INK,True)
+        p.text(40,126,caption,14,MUTED)
+        w = 920/len(batch)
+        for i,v in enumerate(batch):
+            x = 40+i*w
+            p.rect(x,160,w-10,550,"#f5f3ff",12)
+            p.text(x+14,193,v["id"],13,PURPLE,True)
+            if v.get("picture"):
+                if doc:
+                    doc.drawImage(ImageReader(BytesIO(v["picture"])), x+14, HEIGHT-312,192,108)
+                else:
+                    with Image.open(BytesIO(v["picture"])) as img:
+                        p.image.paste(img.resize((384,216)),(int((x+14)*2),408))
+            for j,line in enumerate(simpleSplit(v["creator"]+" • "+v["title"],"Inter1",13,w-40)[:6]):
+                p.text(x+14,333+j*15,line,13,INK,True,w-38)
+            published = date(v["published"]) if v.get("published") else "—"
+            p.text(x+14,433,"Publicação • "+published,12,MUTED)
+            p.text(x+14,451,"Coleta de "+date(v["at"],"%d/%m às %H:%M"),12,MUTED)
+            for j,k in enumerate(keys):
+                y=483+j*78
+                p.text(x+14,y,d["labels"][k],14,MUTED)
+                p.text(x+14,y+32,number(v[k]),18,INK,True,w-33)
+                p.rect(x+14,y+46,w-40,6,LINE,3)
+                peak = max([1]+[r[k] or 0 for r in videos])
+                if v[k]:
+                    p.rect(x+14,y+46,(w-40)*v[k]/peak,6,PURPLE,2)
+        p.text(40,750,"Totais na data de cada leitura. O traço indica um valor indisponível.",13,MUTED)
+        if doc:
+            doc.showPage()
+        else:
+            image.paste(p.image,(0,offset//4*HEIGHT*2))
     if doc:
-        doc.showPage()
         doc.save()
     else:
-        p.image.save(out,"PNG")
+        image.save(out,"PNG")
     return out.getvalue()

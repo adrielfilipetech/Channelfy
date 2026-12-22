@@ -254,15 +254,52 @@ def backup():
     return send_file(out,mimetype="application/octet-stream",as_attachment=True,download_name=filename)
 
 
+def public_videos(ids):
+    rows = {}
+    for start in range(0, len(ids), 50):
+        items = yt.api("videos", "snippet,statistics", id=",".join(ids[start:start+50]))
+        at = history.local(db.now())
+        for item in items:
+            snippet = item["snippet"]
+            stats = item.get("statistics", {})
+            counts = {k: int(stats[field]) if field in stats else None
+                      for k, field in (("views","viewCount"), ("likes","likeCount"), ("comments","commentCount"))}
+            rows[item["id"]] = dict(id=item["id"], title=snippet["title"], image=yt.thumbnail(snippet),
+                                    creator=snippet.get("channelTitle") or snippet["channelId"],
+                                    published=snippet.get("publishedAt"), at=at, external=True, **counts)
+    if not all(i in rows for i in ids):
+        raise yt.Problem("Vídeo indisponível. Verifique o link e a visibilidade do vídeo.")
+    return rows
+
+
+@app.post("/api/comparison-videos")
+def lookup_video():
+    kind, vid = yt.parse_target(str(body().get("target", "")))
+    if kind != "video":
+        raise yt.Problem("Informe o link ou ID de um vídeo do YouTube.")
+    return public_videos([vid])[vid]
+
+
+@app.get("/api/comparison-videos")
+def comparison_videos():
+    return jsonify(history.load(request.args, comparison=True).get("videos", []))
+
+
 @app.get("/api/compare/<fmt>")
 def compare(fmt):
     ids = request.args.getlist("id")
-    if fmt not in reports.FORMATS or not 2<=len(ids)<=4 or len(set(ids))!=len(ids):
-        raise yt.Problem("Selecione de 2 a 4 vídeos distintos.")
-    data = history.load(request.args)
+    if fmt not in reports.FORMATS or len(ids)<2 or len(set(ids))!=len(ids):
+        raise yt.Problem("Selecione pelo menos 2 vídeos distintos.")
+    data = history.load(request.args, comparison=True)
     available = {v["id"]:v for v in data.get("videos",[])}
+    external = request.args.getlist("external")
+    if external:
+        if any(i not in ids or yt.parse_target(i) != ("video", i) for i in external):
+            raise yt.Problem("Vídeo inválido.")
+        available.update(public_videos(list(dict.fromkeys(external))))
+        data["labels"] = history.LABELS
     if not all(i in available for i in ids):
-        raise yt.Problem("Seleção indisponível para o canal e período.")
+        raise yt.Problem("Seleção indisponível para o período.")
     rows = [available[i] for i in ids]
     if not data["demo"]:
         with db.connect() as conn:

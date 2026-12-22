@@ -1,6 +1,6 @@
 # Channelfy
 
-A local YouTube dashboard built with Flask, PostgreSQL and AiraKit. Track channels and new uploads, compare up to four videos, review comment threads and export PDF, Excel or PNG reports.
+A local YouTube dashboard built with Flask, PostgreSQL and AiraKit. Track channels and new uploads, compare public videos across channels, review comment threads and export PDF, Excel or PNG reports.
 
 ![Channelfy dashboard showing 28 days of fictional channel metrics and top videos](docs/dashboard.png)
 
@@ -17,6 +17,12 @@ docker compose up -d --build
 Open [the dashboard](http://127.0.0.1:8740). Explore the demo or enable [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) and enter a restricted API key in Settings. Add a channel handle or video URL. Choose Portuguese, English, Spanish or French in Settings.
 
 The dashboard refreshes when PostgreSQL commits new snapshots. This does not change the YouTube polling interval. UI translations live in [interface.json](app/static/interface.json).
+
+## Compare videos
+
+Open **Videos → Compare** and select at least two videos. Choose from saved snapshots or paste public YouTube links one at a time. You can compare videos from the same channel or different creators without adding their channels.
+
+Compare views, likes and comments side by side and export the results as PDF, Excel or PNG. Check each video's snapshot time. Linked videos use the YouTube API when added and again at export, so their counts may change.
 
 ## Data and backups
 

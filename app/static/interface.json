@@ -419,11 +419,29 @@
     "es": "Vídeos del canal",
     "fr": "Vidéos de la chaîne"
   },
-  "top_10_by_views": {
-    "pt": "Top 10 por visualizações",
-    "en": "Top 10 by views",
-    "es": "Top 10 por visualizaciones",
-    "fr": "Top 10 par vues"
+  "top_channel_videos": {
+    "pt": "Top 10 vídeos do canal",
+    "en": "Top 10 channel videos",
+    "es": "Top 10 vídeos del canal",
+    "fr": "Top 10 des vidéos de la chaîne"
+  },
+  "launch_ranking": {
+    "pt": "Ranking de lançamentos",
+    "en": "Release ranking",
+    "es": "Ranking de estrenos",
+    "fr": "Classement des sorties"
+  },
+  "launch_basis": {
+    "pt": "Até 10 lançamentos recentes por visualizações na última leitura dentro da janela de lançamento",
+    "en": "Up to 10 recent releases by views at the last snapshot within the release window",
+    "es": "Hasta 10 estrenos recientes por vistas en la última lectura del período de estreno",
+    "fr": "Jusqu’à 10 sorties récentes par vues au dernier relevé de la période de lancement"
+  },
+  "no_launch_data": {
+    "pt": "Nenhuma leitura disponível na janela de lançamento.",
+    "en": "No snapshots available in the release window.",
+    "es": "Sin lecturas en el período de estreno.",
+    "fr": "Aucun relevé pendant la période de lancement."
   },
   "search_videos": {
     "pt": "Buscar vídeo",
@@ -737,12 +755,6 @@
     "es": "Pega un identificador o enlace de YouTube para la primera captura.",
     "fr": "Collez un identifiant ou lien YouTube pour enregistrer le premier relevé."
   },
-  "select_2_4_videos_this_does_not_change_tra": {
-    "pt": "Marque de 2 a 4 vídeos na lista. A seleção não altera o monitoramento.",
-    "en": "Select 2–4 videos. This does not change tracking.",
-    "es": "Elige de 2 a 4 vídeos. La selección no cambia el seguimiento.",
-    "fr": "Sélectionnez 2 à 4 vidéos sans modifier le suivi."
-  },
   "use_each_video_s_gear_to_start_pause_or_ch": {
     "pt": "Use a engrenagem de cada vídeo para ativar, pausar ou mudar o intervalo.",
     "en": "Use each video’s gear to start, pause or change its interval.",
@@ -760,6 +772,42 @@
     "en": "Tracking",
     "es": "Seguimiento",
     "fr": "Suivi"
+  },
+  "compare_hint": {
+    "pt": "Cole um link por vez ou escolha na lista. Selecione pelo menos dois vídeos.",
+    "en": "Paste one link at a time or choose from the list. Select at least two videos.",
+    "es": "Pega un enlace a la vez o elige de la lista. Selecciona al menos dos vídeos.",
+    "fr": "Collez un lien à la fois ou choisissez dans la liste. Sélectionnez au moins deux vidéos."
+  },
+  "video_link": {
+    "pt": "Link ou ID do vídeo do YouTube",
+    "en": "YouTube video link or ID",
+    "es": "Enlace o ID del vídeo de YouTube",
+    "fr": "Lien ou ID de la vidéo YouTube"
+  },
+  "edit_selection": {
+    "pt": "Editar seleção",
+    "en": "Edit selection",
+    "es": "Editar selección",
+    "fr": "Modifier la sélection"
+  },
+  "compare_live": {
+    "pt": "Os dados dos links são consultados ao adicionar o vídeo e novamente ao exportar.",
+    "en": "Linked videos are checked when added and again on export.",
+    "es": "Los datos de los enlaces se consultan al añadir el vídeo y al exportar.",
+    "fr": "Les données des liens sont consultées à l’ajout et à l’export."
+  },
+  "no_matches_compare": {
+    "pt": "Nenhum vídeo encontrado.",
+    "en": "No videos found.",
+    "es": "No se encontraron vídeos.",
+    "fr": "Aucune vidéo trouvée."
+  },
+  "compare_search": {
+    "pt": "Buscar por vídeo ou criador",
+    "en": "Search by video or creator",
+    "es": "Buscar por vídeo o creador",
+    "fr": "Rechercher une vidéo ou un créateur"
   },
   "compare_videos": {
     "pt": "Comparar vídeos",
@@ -1042,12 +1090,6 @@
     "en": "Report ready.",
     "es": "Informe generado.",
     "fr": "Rapport prêt."
-  },
-  "choose_up_to_four_videos": {
-    "pt": "Selecione até quatro vídeos.",
-    "en": "Choose up to four videos.",
-    "es": "Elige hasta cuatro vídeos.",
-    "fr": "Sélectionnez quatre vidéos maximum."
   },
   "collapse_replies": {
     "pt": "Recolher respostas",
@@ -1505,12 +1547,6 @@
     "es": "Copia creada y verificada.",
     "fr": "Sauvegarde créée et vérifiée."
   },
-  "select_2_4_videos_with_data_in_this_period": {
-    "pt": "Marque de 2 a 4 vídeos com leituras no período.",
-    "en": "Select 2–4 videos with data in this period.",
-    "es": "Elige entre 2 y 4 vídeos con datos del período.",
-    "fr": "Sélectionnez 2 à 4 vidéos avec des données sur la période."
-  },
   "last_snapshot_from": {
     "pt": "Última leitura de",
     "en": "Last snapshot from",
@@ -1769,17 +1805,35 @@
     "es": "Indica el total y las impresiones de búsqueda.",
     "fr": "Indiquez le total et les impressions issues de la recherche."
   },
-  "select_2_to_4_different_videos": {
-    "pt": "Selecione de 2 a 4 vídeos distintos.",
-    "en": "Select 2 to 4 different videos.",
-    "es": "Elige de 2 a 4 vídeos diferentes.",
-    "fr": "Choisissez 2 à 4 vidéos distinctes."
+  "select_distinct_videos": {
+    "pt": "Selecione pelo menos 2 vídeos distintos.",
+    "en": "Select at least 2 different videos.",
+    "es": "Elige al menos 2 vídeos diferentes.",
+    "fr": "Choisissez au moins 2 vidéos distinctes."
   },
-  "selection_unavailable_for_this_channel_and": {
-    "pt": "Seleção indisponível para o canal e período.",
-    "en": "Selection unavailable for this channel and period.",
-    "es": "Selección no disponible en este canal y período.",
-    "fr": "Sélection indisponible pour cette chaîne et période."
+  "comparison_period_unavailable": {
+    "pt": "Seleção indisponível para o período.",
+    "en": "Selection unavailable for this period.",
+    "es": "Selección no disponible en este período.",
+    "fr": "Sélection indisponible pour cette période."
+  },
+  "comparison_invalid_video": {
+    "pt": "Vídeo inválido.",
+    "en": "Invalid video.",
+    "es": "Vídeo no válido.",
+    "fr": "Vidéo non valide."
+  },
+  "comparison_video_target": {
+    "pt": "Informe o link ou ID de um vídeo do YouTube.",
+    "en": "Enter a YouTube video link or ID.",
+    "es": "Introduce el enlace o ID de un vídeo de YouTube.",
+    "fr": "Saisissez le lien ou l’identifiant d’une vidéo YouTube."
+  },
+  "comparison_video_unavailable": {
+    "pt": "Vídeo indisponível. Verifique o link e a visibilidade do vídeo.",
+    "en": "Video unavailable. Check the link and video visibility.",
+    "es": "Vídeo no disponible. Comprueba el enlace y la visibilidad del vídeo.",
+    "fr": "Vidéo indisponible. Vérifiez le lien et la visibilité de la vidéo."
   },
   "enter_valid_dates": {
     "pt": "Informe datas válidas.",

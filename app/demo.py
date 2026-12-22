@@ -22,7 +22,7 @@ CHANNEL_ID = "exemplo"
 def data(now):
     end = now.astimezone(TZ).replace(second=0, microsecond=0) - timedelta(minutes=5)
     channel = dict(id=CHANNEL_ID, title="Design Lab", handle="@designlab", image="/static/art/avatar.svg",
-                   hours=1, last_at=end, next_at=end + timedelta(hours=1))
+                   hours=1, launch_days=7, last_at=end, next_at=end + timedelta(hours=1))
     videos = [dict(id=slug, title=title, image=f"/static/art/{slug}.svg", pinned=False,
                    published=end - timedelta(days=age), seen=end)
               for title, slug, age, *_ in VIDEOS]
