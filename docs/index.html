@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Channelfy — Painel local para canais do YouTube</title>
+  <meta name="description" content="Acompanhe canais do YouTube, compare vídeos e exporte relatórios no seu computador. Conheça o Channelfy e veja como instalar com Docker.">
+  <meta property="og:image" content="https://adrielfilipetech.github.io/Channelfy/assets/light.png">
+  <link rel="icon" href="assets/channelfy.svg">
+  <link rel="preload" href="assets/inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="inicio">
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.54-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18a4.62 4.62 0 0 1 1.24 3.22c0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.31c0 .32.22.7.83.58A12 12 0 0 0 12 .3Z"/>
+    </symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#inicio"><img src="assets/channelfy.svg" alt="" width="35" height="35">Channelfy</a>
+      <nav id="nav" aria-label="Principal">
+        <a href="#recursos">Recursos</a><a href="#instalacao">Instalação</a><a href="#duvidas">Dúvidas</a>
+      </nav>
+      <div class="actions">
+        <button id="theme" aria-label="Ativar tema escuro" title="Alternar tema"><svg><use href="assets/icons.svg#Moon"/></svg></button>
+        <a class="btn small" href="https://github.com/adrielfilipetech/Channelfy"><svg><use href="#github"/></svg>GitHub<svg><use href="assets/icons.svg#ArrowUpRight"/></svg></a>
+        <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg><use href="assets/icons.svg#Menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="intro">
+        <div class="scenery" aria-hidden="true">
+          <svg viewBox="0 0 1440 540" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="fill" x2="0" y2="1">
+                <stop stop-color="currentColor" stop-opacity=".18"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+              </linearGradient>
+              <path id="curve" d="M-8 310 Q38 306 82 261 T163 252 C219 293 226 181 304 210 S389 299 470 260 M960 311 C1030 305 1045 250 1100 270 S1195 210 1254 216 S1327 238 1372 176 Q1403 136 1450 133"/>
+            </defs>
+            <path fill="url(#fill)" stroke="none" d="M-8 310 Q38 306 82 261 T163 252 C219 293 226 181 304 210 S389 299 470 260 V540 H-8Z M960 311 C1030 305 1045 250 1100 270 S1195 210 1254 216 S1327 238 1372 176 Q1403 136 1450 133 V540 H960Z"/>
+            <use href="#curve"/>
+            <g stroke-width="3" fill="var(--paper)"><circle cx="82" cy="261" r="5"/><circle cx="304" cy="210" r="5"/><circle cx="1254" cy="216" r="5"/><circle cx="1372" cy="176" r="5"/></g>
+          </svg>
+        </div>
+        <a class="badge" href="https://github.com/adrielfilipetech/Channelfy/blob/main/LICENSE"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Código aberto <span>·</span> Licença MIT</a>
+        <h1>Seu canal do YouTube<br><em>em um só painel.</em></h1>
+        <p>Acompanhe o crescimento do seu canal, compare vídeos e exporte relatórios. Tudo no seu computador.</p>
+        <div class="buttons">
+          <a class="btn primary" href="#instalacao"><svg><use href="assets/icons.svg#Download"/></svg>Instalar Channelfy</a>
+          <a class="btn" href="https://github.com/adrielfilipetech/Channelfy"><svg><use href="#github"/></svg>Ver no GitHub</a>
+        </div>
+      </div>
+      <figure>
+        <a class="preview" href="assets/light.png" aria-label="Ampliar captura do painel com dados fictícios">
+          <img src="assets/light.png" width="2010" height="1982" fetchpriority="high" alt="Visão geral do canal fictício Design Lab com inscritos, visualizações e gráfico de desempenho">
+        </a>
+        <figcaption><a href="assets/light.png"><svg><use href="assets/icons.svg#Search"/></svg>Ampliar painel</a> · Dados de demonstração</figcaption>
+      </figure>
+    </section>
+    <section class="wrap block" id="recursos">
+      <div class="label">Recursos</div>
+      <h2>Do canal a cada vídeo</h2>
+      <div class="grid">
+        <article><svg><use href="assets/icons.svg#ChartSpline"/></svg><h3>Evolução do canal</h3><p>Veja como variam as visualizações, os inscritos e as publicações em relação ao período anterior.</p></article>
+        <article><svg><use href="assets/icons.svg#Layers3"/></svg><h3>Comparação de vídeos</h3><p>Coloque até quatro vídeos lado a lado e compare visualizações, curtidas e comentários.</p></article>
+        <article><svg><use href="assets/icons.svg#CalendarClock"/></svg><h3>Coletas automáticas</h3><p>Escolha a frequência das consultas e acompanhe novos vídeos desde as primeiras horas.</p></article>
+        <article><svg><use href="assets/icons.svg#MessageCircle"/></svg><h3>Comentários e respostas</h3><p>Leia as conversas de cada vídeo com as respostas agrupadas por comentário.</p></article>
+        <article><svg><use href="assets/icons.svg#FileChartColumn"/></svg><h3>Relatórios para compartilhar</h3><p>Exporte um resumo em PDF ou PNG, ou leve as leituras para uma planilha do Excel.</p></article>
+        <article><svg><use href="assets/icons.svg#Database"/></svg><h3>Histórico local</h3><p>Consulte os dados salvos no PostgreSQL desde a primeira coleta. Os backups são diários.</p></article>
+      </div>
+    </section>
+    <section id="instalacao">
+      <div class="wrap split block">
+        <div>
+          <div class="label">Instalação</div>
+          <h2>Rode o Channelfy no seu computador</h2>
+          <p>Você precisa do <a href="https://git-scm.com/downloads">Git</a> e do <a href="https://docs.docker.com/compose/install/">Docker com Compose</a>. Inicie o Docker e abra o terminal.</p>
+          <a class="guide" href="https://github.com/adrielfilipetech/Channelfy#readme"><svg><use href="assets/icons.svg#BookOpen"/></svg>README no GitHub <svg><use href="assets/icons.svg#ArrowUpRight"/></svg></a>
+        </div>
+        <ol>
+          <li><h3>Baixe o projeto</h3>
+            <pre><code>git clone https://github.com/adrielfilipetech/Channelfy.git
+cd Channelfy</code></pre>
+          </li>
+          <li><h3>Configure o banco de dados</h3>
+            <p>Na primeira instalação, crie o arquivo <code>.env</code> com o comando abaixo. Se já tiver esse arquivo, mantenha-o.</p>
+            <pre><code>cp .env.example .env</code></pre>
+            <p>Use Bash ou PowerShell. Abra o <code>.env</code> em um editor, defina uma senha única em <code>POSTGRES_PASSWORD</code> e salve.</p>
+          </li>
+          <li><h3>Inicie os serviços</h3>
+            <pre><code>docker compose up -d --build</code></pre>
+            <p>Quando os serviços estiverem prontos, abra <a href="http://127.0.0.1:8740/">127.0.0.1:8740</a> neste computador para explorar a demonstração.</p>
+          </li>
+          <li><h3>Adicione seu primeiro canal</h3>
+            <p>Para consultar dados públicos, ative a <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">YouTube Data API v3</a> no Google Cloud. Em <a href="https://console.cloud.google.com/apis/credentials">Credenciais</a>, crie uma chave restrita a essa API. Salve a chave em <strong>Configurações</strong> no painel local e informe o @ do canal ou a URL de um vídeo em <strong>Canais</strong>.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section class="wrap split block" id="duvidas">
+      <div><div class="label">Dúvidas</div><h2>Perguntas frequentes</h2></div>
+      <div>
+        <details><summary>Preciso de uma chave para testar?</summary><p>Não. Depois de instalar, você pode explorar o painel com dados fictícios. A chave é necessária para consultar canais e vídeos reais.</p></details>
+        <details><summary>O painel mostra dados anteriores à instalação?</summary><p>A primeira coleta registra os totais públicos disponíveis naquele momento. A partir daí, o Channelfy constrói o histórico com as novas leituras.</p></details>
+        <details><summary>O histórico é apagado depois de 28 dias?</summary><p>Não. Os 28 dias são o período inicial do painel. Escolha um intervalo personalizado para consultar leituras anteriores. Remover um canal em Canais apaga o histórico dele do banco local.</p></details>
+        <details><summary>Como funcionam os backups?</summary><p>Com o Docker em execução, uma cópia é criada às 3h, no horário de São Paulo por padrão. As duas últimas cópias diárias ficam em <code>backups/</code>. Ajuste <code>BACKUP_LIMIT</code> no <code>.env</code> e execute <code>docker compose up -d</code> para mudar esse número. A chave da API fica fora do banco.</p></details>
+        <details><summary>Posso fechar o navegador?</summary><p>Sim. As coletas continuam com o computador ligado e os serviços do Docker em execução. Para interrompê-los, execute <code>docker compose stop</code> na pasta do projeto. Para retomar, use <code>docker compose start</code>.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap bar">
+    <a class="brand" href="#inicio"><img src="assets/channelfy.svg" alt="" width="29" height="29">Channelfy</a>
+    <a href="https://github.com/adrielfilipetech/Channelfy/blob/main/LICENSE">Licença MIT</a>
+    <a href="https://github.com/adrielfilipetech/Channelfy/issues">Relatar problema</a>
+    <a href="https://github.com/adrielfilipetech/Channelfy">GitHub <svg><use href="assets/icons.svg#ArrowUpRight"/></svg></a>
+  </div></footer>
+  <dialog aria-label="Painel de demonstração">
+    <form method="dialog"><button aria-label="Fechar"><svg><use href="assets/icons.svg#X"/></svg></button></form>
+    <img alt="Painel ampliado com dados fictícios do Design Lab">
+  </dialog>
+</body>
+</html>
