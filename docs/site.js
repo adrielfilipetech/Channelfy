@@ -1,3 +1,18 @@
+const english = document.documentElement.lang === 'en'
+const languageKey = 'channelfy.site.language'
+try {
+  if (location.pathname.endsWith('/') && localStorage.getItem(languageKey) === 'en') {
+    location.replace('en.html' + location.search + location.hash)
+  }
+} catch {}
+
+for (const link of document.querySelectorAll('.languages a')) {
+  link.addEventListener('click', () => {
+    link.hash = location.hash
+    try { localStorage.setItem(languageKey, link.lang) } catch {}
+  })
+}
+
 const theme = document.querySelector('#theme')
 const preview = document.querySelector('.preview')
 const caption = document.querySelector('figcaption a')
@@ -5,9 +20,11 @@ const dialog = document.querySelector('dialog')
 
 function setTheme(dark) {
   document.documentElement.classList.toggle('dark', dark)
-  theme.setAttribute('aria-label', dark ? 'Ativar tema claro' : 'Ativar tema escuro')
+  theme.setAttribute('aria-label', dark
+    ? (english ? 'Switch to light mode' : 'Ativar tema claro')
+    : (english ? 'Switch to dark mode' : 'Ativar tema escuro'))
   theme.querySelector('use').setAttribute('href', 'assets/icons.svg#' + (dark ? 'Sun' : 'Moon'))
-  const image = dark ? 'assets/dark.png' : 'assets/light.png'
+  const image = `assets/${english ? 'en-' : ''}${dark ? 'dark' : 'light'}.png`
   preview.href = caption.href = preview.querySelector('img').src = image
 }
 
@@ -50,7 +67,7 @@ for (const pre of document.querySelectorAll('pre')) {
   const group = document.createElement('div')
   group.className = 'command'
   const button = document.createElement('button')
-  button.title = 'Copiar comando'
+  button.title = english ? 'Copy command' : 'Copiar comando'
   button.setAttribute('aria-label', button.title)
   button.innerHTML = '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>'
   const status = document.createElement('span')
@@ -62,10 +79,10 @@ for (const pre of document.querySelectorAll('pre')) {
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(pre.textContent)
-      status.textContent = 'Copiado!'
+      status.textContent = english ? 'Copied!' : 'Copiado!'
     } catch {
       window.getSelection().selectAllChildren(pre)
-      status.textContent = 'Use Ctrl+C ou ⌘C'
+      status.textContent = english ? 'Use Ctrl+C or ⌘C' : 'Use Ctrl+C ou ⌘C'
     }
     status.hidden = false
     clearTimeout(timer)

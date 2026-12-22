@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Channelfy — Local dashboard for YouTube channels</title>
+  <meta name="description" content="Track YouTube channels, compare videos and export reports on your computer. Explore Channelfy and learn how to install it with Docker.">
+  <meta property="og:image" content="https://adrielfilipetech.github.io/Channelfy/assets/en-light.png">
+  <link rel="alternate" hreflang="pt-BR" href="index.html">
+  <link rel="alternate" hreflang="en" href="en.html">
+  <link rel="icon" href="assets/channelfy.svg">
+  <link rel="preload" href="assets/inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="inicio">
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.54-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18a4.62 4.62 0 0 1 1.24 3.22c0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.31c0 .32.22.7.83.58A12 12 0 0 0 12 .3Z"/>
+    </symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#inicio"><img src="assets/channelfy.svg" alt="" width="35" height="35">Channelfy</a>
+      <nav id="nav" aria-label="Main">
+        <a href="#recursos">Features</a><a href="#instalacao">Installation</a><a href="#duvidas">FAQ</a>
+      </nav>
+      <div class="actions">
+        <div class="languages" role="group" aria-label="Language">
+          <a href="index.html" lang="pt-BR" hreflang="pt-BR" aria-label="Português">PT</a>
+          <a href="en.html" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a>
+        </div>
+        <button id="theme" aria-label="Switch to dark mode" title="Toggle theme"><svg><use href="assets/icons.svg#Moon"/></svg></button>
+        <a class="btn small" href="https://github.com/adrielfilipetech/Channelfy"><svg><use href="#github"/></svg>GitHub<svg><use href="assets/icons.svg#ArrowUpRight"/></svg></a>
+        <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg><use href="assets/icons.svg#Menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="intro">
+        <div class="scenery" aria-hidden="true">
+          <svg viewBox="0 0 1440 540" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="fill" x2="0" y2="1">
+                <stop stop-color="currentColor" stop-opacity=".18"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+              </linearGradient>
+              <path id="curve" d="M-8 310 Q38 306 82 261 T163 252 C219 293 226 181 304 210 S389 299 470 260 M960 311 C1030 305 1045 250 1100 270 S1195 210 1254 216 S1327 238 1372 176 Q1403 136 1450 133"/>
+            </defs>
+            <path fill="url(#fill)" stroke="none" d="M-8 310 Q38 306 82 261 T163 252 C219 293 226 181 304 210 S389 299 470 260 V540 H-8Z M960 311 C1030 305 1045 250 1100 270 S1195 210 1254 216 S1327 238 1372 176 Q1403 136 1450 133 V540 H960Z"/>
+            <use href="#curve"/>
+            <g stroke-width="3" fill="var(--paper)"><circle cx="82" cy="261" r="5"/><circle cx="304" cy="210" r="5"/><circle cx="1254" cy="216" r="5"/><circle cx="1372" cy="176" r="5"/></g>
+          </svg>
+        </div>
+        <a class="badge" href="https://github.com/adrielfilipetech/Channelfy/blob/main/LICENSE"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Open source <span>·</span> MIT License</a>
+        <h1>Your YouTube channel<br><em>in one dashboard.</em></h1>
+        <p>Track your channel’s growth, compare videos and export reports, all on your own computer.</p>
+        <div class="buttons">
+          <a class="btn primary" href="#instalacao"><svg><use href="assets/icons.svg#Download"/></svg>Install Channelfy</a>
+          <a class="btn" href="https://github.com/adrielfilipetech/Channelfy"><svg><use href="#github"/></svg>View on GitHub</a>
+        </div>
+      </div>
+      <figure>
+        <a class="preview" href="assets/en-light.png" aria-label="Enlarge dashboard screenshot with sample data">
+          <img src="assets/en-light.png" width="2010" height="1982" fetchpriority="high" alt="Overview of the fictional Design Lab channel with subscribers, views and a performance chart">
+        </a>
+        <figcaption><a href="assets/en-light.png"><svg><use href="assets/icons.svg#Search"/></svg>Enlarge dashboard</a> · Sample data</figcaption>
+      </figure>
+    </section>
+    <section class="wrap block" id="recursos">
+      <div class="label">Features</div>
+      <h2>From channel trends to individual videos</h2>
+      <div class="grid">
+        <article><svg><use href="assets/icons.svg#ChartSpline"/></svg><h3>Channel growth</h3><p>See how views, subscribers and uploads changed from the previous period.</p></article>
+        <article><svg><use href="assets/icons.svg#Layers3"/></svg><h3>Video comparisons</h3><p>Compare views, likes and comments for up to four videos side by side.</p></article>
+        <article><svg><use href="assets/icons.svg#CalendarClock"/></svg><h3>Scheduled snapshots</h3><p>Set how often to check for updates and track new videos in their first hours online.</p></article>
+        <article><svg><use href="assets/icons.svg#MessageCircle"/></svg><h3>Comments and replies</h3><p>Read each video’s discussion with replies grouped under the original comment.</p></article>
+        <article><svg><use href="assets/icons.svg#FileChartColumn"/></svg><h3>Shareable reports</h3><p>Export a PDF or PNG summary, or analyze the snapshots in an Excel spreadsheet.</p></article>
+        <article><svg><use href="assets/icons.svg#Database"/></svg><h3>Local history</h3><p>Explore your data in PostgreSQL from the first snapshot onward, with daily backups.</p></article>
+      </div>
+    </section>
+    <section id="instalacao">
+      <div class="wrap split block">
+        <div>
+          <div class="label">Installation</div>
+          <h2>Run Channelfy on your computer</h2>
+          <p>You’ll need <a href="https://git-scm.com/downloads">Git</a> and <a href="https://docs.docker.com/compose/install/">Docker with Compose</a>. Start Docker and open a terminal.</p>
+          <a class="guide" href="https://github.com/adrielfilipetech/Channelfy#readme"><svg><use href="assets/icons.svg#BookOpen"/></svg>README on GitHub <svg><use href="assets/icons.svg#ArrowUpRight"/></svg></a>
+        </div>
+        <ol>
+          <li><h3>Download the project</h3>
+            <pre><code>git clone https://github.com/adrielfilipetech/Channelfy.git
+cd Channelfy</code></pre>
+          </li>
+          <li><h3>Configure the database</h3>
+            <p>For a fresh installation, create an <code>.env</code> file with the command below. If you already have one, keep it and skip this command.</p>
+            <pre><code>cp .env.example .env</code></pre>
+            <p>Use Bash or PowerShell. Open <code>.env</code> in an editor, set a unique password for <code>POSTGRES_PASSWORD</code> and save the file.</p>
+          </li>
+          <li><h3>Start the services</h3>
+            <pre><code>docker compose up -d --build</code></pre>
+            <p>Once the services are ready, open <a href="http://127.0.0.1:8740/">127.0.0.1:8740</a> on this computer to explore the demo.</p>
+          </li>
+          <li><h3>Add your first channel</h3>
+            <p>To access public data, enable the <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">YouTube Data API v3</a> in Google Cloud. Under <a href="https://console.cloud.google.com/apis/credentials">Credentials</a>, create a key restricted to that API. Save it in <strong>Settings</strong> on the local dashboard, then enter a channel handle or video URL under <strong>Channels</strong>.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section class="wrap split block" id="duvidas">
+      <div><div class="label">FAQ</div><h2>Frequently asked questions</h2></div>
+      <div>
+        <details><summary>Do I need an API key to try it?</summary><p>No. After installation, you can explore the dashboard with sample data. You need a key to track real channels and videos.</p></details>
+        <details><summary>Can I see data from before installation?</summary><p>The first snapshot records the public totals available at that time. Channelfy builds your history from each new snapshot.</p></details>
+        <details><summary>Does my history expire after 28 days?</summary><p>No. The dashboard shows 28 days by default. Select a custom range to view earlier snapshots. Removing a channel under Channels deletes its history from the local database.</p></details>
+        <details><summary>How do backups work?</summary><p>With Docker running, a daily backup is created at 3 a.m. São Paulo time by default. The two most recent daily backups are stored in <code>backups/</code>. Change <code>BACKUP_LIMIT</code> in <code>.env</code> and run <code>docker compose up -d</code> to adjust that number. The API key is stored separately from the database.</p></details>
+        <details><summary>Can I close the browser?</summary><p>Yes. Snapshots continue while your computer is on and Docker services are running. To stop the services, run <code>docker compose stop</code> in the project folder. To resume, run <code>docker compose start</code>.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap bar">
+    <a class="brand" href="#inicio"><img src="assets/channelfy.svg" alt="" width="29" height="29">Channelfy</a>
+    <a href="https://github.com/adrielfilipetech/Channelfy/blob/main/LICENSE">MIT License</a>
+    <a href="https://github.com/adrielfilipetech/Channelfy/issues">Report an issue</a>
+    <a href="https://github.com/adrielfilipetech/Channelfy">GitHub <svg><use href="assets/icons.svg#ArrowUpRight"/></svg></a>
+  </div></footer>
+  <dialog aria-label="Demo dashboard">
+    <form method="dialog"><button aria-label="Close"><svg><use href="assets/icons.svg#X"/></svg></button></form>
+    <img alt="Enlarged dashboard with sample data for Design Lab">
+  </dialog>
+</body>
+</html>

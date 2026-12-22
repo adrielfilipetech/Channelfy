@@ -146,3 +146,23 @@ footer svg{width:16px}
   :root{scroll-behavior:auto}
   .btn{transition:none}
 }
+
+.languages{display:flex;padding:3px;border:1px solid var(--border);border-radius:10px;font-size:12px;background:var(--wash)}
+.languages a{padding:4px 8px;color:var(--muted);border-radius:7px}
+.languages a[aria-current]{color:var(--accent);background:var(--paper);box-shadow:0 1px 4px var(--shadow);font-weight:700}
+.languages a:hover{color:var(--accent)}
+@media(max-width:880px){
+  .actions{gap:4px}
+  .bar{gap:8px}
+}
+@media(max-width:440px){
+  .actions .small{display:none}
+  .actions{gap:0}
+  .languages a{padding-inline:6px}
+  .actions button{width:34px}
+  .brand{font-size:19px}
+}
+@media(max-width:350px){
+  .brand img{width:24px;height:24px}
+  .brand{font-size:17px}
+}
