@@ -90,8 +90,10 @@ strong {font-weight:640}
 .glyph .icon {width:18px; height:18px;stroke-width:2}
 .value {font-size:clamp(25px,2.22vw,36px); letter-spacing:-1.2px; line-height:1.22; font-weight:690; margin:13px 0 8px; position:relative; z-index:1; width:fit-content; max-width:100%; overflow-wrap:anywhere}
 .stat-footer {display:flex;align-items:center;flex-wrap:wrap;gap:7px; font-size:12px;color:var(--color-text-muted)}
-.badge-gain {font-weight:600; color:var(--green); background:light-dark(#e6f8f0,#1c3b31); font-size:12px; display:inline-flex; align-items:center; gap:2px; padding:2px 6px; border-radius:6px}
-.badge-gain .icon {width:14px;height:14px; stroke-width:2.2}
+.stat-change {font-weight:600; color:var(--green); background:light-dark(#e6f8f0,#1c3b31); font-size:12px; display:inline-flex; align-items:center; gap:2px; padding:2px 6px; border-radius:6px}
+.stat-change.loss {color:light-dark(#b42318,#ffaaa4);background:light-dark(#ffebe9,#482525)}
+.stat-change.stable {color:var(--color-text-muted);background:light-dark(#eef0f4,#30333b)}
+.stat-change .icon {width:14px;height:14px; stroke-width:2.2}
 .spark {position:absolute;bottom:21px;right:6%;width:34%;max-width:160px;height:52px;overflow:visible}
 .chart {padding:20px 23px 14px;position:relative}
 .chart-head {gap:18px; margin-bottom:13px}
@@ -231,7 +233,7 @@ dialog .form .btn {margin-top:3px}
   .stat {padding:14px 15px}
   .stat-title {line-height:1.2}
   .stat-footer {font-size:11px; gap:5px}
-  .badge-gain {font-size:10.5px;padding:2px 4px}
+  .stat-change {font-size:10.5px;padding:2px 4px}
   .btn.compact {font-size:12px;padding:0 9px;gap:5px;height:32px}
   .chart-head h2 {font-size:15px}
   .chart-head {gap:9px}

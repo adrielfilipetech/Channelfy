@@ -117,10 +117,12 @@ function stats(){
     const n=data.latest[key], base=data.first[key]
     let caption=base==null||n==null?tr("unavailable"):data.count===1?tr("first_snapshot"):`${tr('start_of_period')} · ${fmt(base)}`
     let values=data.series.map(p=>p[key])
-    if(data.demo&&base&&n!=null){
+    if(data.count>1 && base>0 && n!=null){
+      const direction=n>base?'gain':n<base?'loss':'stable'
+      const arrow=n===base?'':icon(n>base?'ArrowUpRight':'ArrowDownRight')
       const change=((n-base)/base*100).toLocaleString(locale,{maximumFractionDigits:1})
-      caption=`<span class="badge-gain">${icon('ArrowUpRight')}${change}%</span> ${tr('in_period')}`
-      if(!data.video && data.start!==data.end && key!=='uploads') values=data.series.map(p=>p.daily[key])
+      caption=`<span class="stat-change ${direction}" title="${tr('start_of_period')} · ${fmt(base)}">${arrow}${change}%</span> ${tr('in_period')}`
+      if(data.demo && !data.video && data.start!==data.end && key!=='uploads') values=data.series.map(p=>p.daily[key])
     }
     return `<button class="card stat ${data.demo?'':'live'} ${fmt(n).length>9?'wide':''}" data-action="metric" data-value="${key}" title="${tr('show_on_chart')} · ${data.labels[key]}">
       <div class="inline stat-title">${glyph(symbols[key],colors[i])}${data.labels[key]}</div>
