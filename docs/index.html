@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Channelfy — Painel local para canais do YouTube</title>
-  <meta name="description" content="Acompanhe canais do YouTube, compare vídeos e exporte relatórios no seu computador. Conheça o Channelfy e veja como instalar com Docker.">
+  <meta name="description" content="Acompanhe qualquer canal público do YouTube, compare vídeos e exporte relatórios no seu computador. Conheça o Channelfy e veja como instalar com Docker.">
   <meta property="og:image" content="https://adrielfilipetech.github.io/Channelfy/assets/light.png">
   <link rel="alternate" hreflang="pt-BR" href="index.html">
   <link rel="alternate" hreflang="en" href="en.html">
@@ -53,8 +53,8 @@
           </svg>
         </div>
         <a class="badge" href="https://github.com/adrielfilipetech/Channelfy/blob/main/LICENSE"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Código aberto <span>·</span> Licença MIT</a>
-        <h1>Seu canal do YouTube<br><em>em um só painel.</em></h1>
-        <p>Acompanhe o crescimento do seu canal, compare vídeos e exporte relatórios. Tudo no seu computador.</p>
+        <h1>Acompanhe qualquer<br><em>canal do YouTube.</em></h1>
+        <p>Analise os dados públicos do seu canal ou de outros criadores. Compare vídeos e exporte relatórios no seu computador.</p>
         <div class="buttons">
           <a class="btn primary" href="#instalacao"><svg><use href="assets/icons.svg#Download"/></svg>Instalar Channelfy</a>
           <a class="btn" href="https://github.com/adrielfilipetech/Channelfy"><svg><use href="#github"/></svg>Ver no GitHub</a>
@@ -101,7 +101,7 @@ cd Channelfy</code></pre>
             <pre><code>docker compose up -d --build</code></pre>
             <p>Quando os serviços estiverem prontos, abra <a href="http://127.0.0.1:8740/">127.0.0.1:8740</a> neste computador para explorar a demonstração.</p>
           </li>
-          <li><h3>Adicione seu primeiro canal</h3>
+          <li><h3>Escolha um canal para acompanhar</h3>
             <p>Para consultar dados públicos, ative a <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">YouTube Data API v3</a> no Google Cloud. Em <a href="https://console.cloud.google.com/apis/credentials">Credenciais</a>, crie uma chave restrita a essa API. Salve a chave em <strong>Configurações</strong> no painel local e informe o @ do canal ou a URL de um vídeo em <strong>Canais</strong>.</p>
           </li>
         </ol>
