@@ -2026,5 +2026,59 @@
     "en": "Checks stop and history is kept.",
     "es": "Las consultas se detienen y se conserva el historial.",
     "fr": "La collecte s’arrête et l’historique est conservé."
+  },
+  "api_usage": {
+    "pt": "Consumo por chave",
+    "en": "Usage by key",
+    "es": "Consumo por clave",
+    "fr": "Utilisation par clé"
+  },
+  "add_api": {
+    "pt": "Adicionar chave",
+    "en": "Add key",
+    "es": "Añadir clave",
+    "fr": "Ajouter une clé"
+  },
+  "api_note": {
+    "pt": "Observação (opcional)",
+    "en": "Note (optional)",
+    "es": "Nota (opcional)",
+    "fr": "Note (facultative)"
+  },
+  "rotation_help": {
+    "pt": "As requisições alternam entre as chaves cadastradas. A contagem inclui validações e tentativas com erro.",
+    "en": "Requests rotate across saved keys. Counts include validation and failed attempts.",
+    "es": "Las solicitudes alternan entre las claves. Se incluyen validaciones e intentos fallidos.",
+    "fr": "Les requêtes alternent entre les clés. Les validations et les échecs sont inclus."
+  },
+  "other_api": {
+    "pt": "Chaves removidas ou sem identificação",
+    "en": "Removed or unidentified keys",
+    "es": "Claves eliminadas o sin identificar",
+    "fr": "Clés supprimées ou non identifiées"
+  },
+  "remove_api": {
+    "pt": "Remover chave",
+    "en": "Remove key",
+    "es": "Eliminar clave",
+    "fr": "Supprimer la clé"
+  },
+  "remove_api_help": {
+    "pt": "Sem uma chave ativa, as coletas param.",
+    "en": "Collection stops without an active key.",
+    "es": "Sin una clave activa, las consultas se detienen.",
+    "fr": "La collecte cesse sans clé active."
+  },
+  "duplicate_api": {
+    "pt": "Esta chave já está cadastrada.",
+    "en": "This key is already registered.",
+    "es": "Esta clave ya está registrada.",
+    "fr": "Cette clé est déjà enregistrée."
+  },
+  "note_error": {
+    "pt": "Confira a observação.",
+    "en": "Check the note.",
+    "es": "Revisa la nota.",
+    "fr": "Vérifiez la note."
   }
 }

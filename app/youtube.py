@@ -1,4 +1,6 @@
 """Public YouTube Data API v3 client. Never fetch a user-supplied URL."""
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -15,26 +17,98 @@ class Problem(Exception):
     pass
 
 
-def get_key():
-    if os.getenv("YOUTUBE_API_KEY", "").strip():
-        return os.environ["YOUTUBE_API_KEY"].strip()
+def key_id(key):
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
+def stored_keys():
     try:
-        return KEY_FILE.read_text().strip()
+        raw = KEY_FILE.read_text().strip()
     except FileNotFoundError:
-        return ""
+        return []
+    if raw.startswith("["):
+        return json.loads(raw)
+    # An existing environment override must keep the old file key dormant.
+    return [{"key": raw, "note": "", "legacy": True}] if raw else []
 
 
-def save_key(key):
-    if os.getenv("YOUTUBE_API_KEY", "").strip():
-        raise Problem("A chave é gerenciada pelo arquivo .env.")
-    if not re.fullmatch(r"[a-zA-Z0-9_-]{20,160}", key):
-        raise Problem("Confira o formato da chave da API.")
-    # Validate before replacing a working key.
-    api("channels", "id", key=key, id="UC_x5XG1OV2P6uZZ5FSM9Ttw")
+def keys():
+    env = os.getenv("YOUTUBE_API_KEY", "").strip()
+    entries = [{"key": env, "note": ".env", "managed": True}] if env else []
+    entries.extend(item for item in stored_keys()
+                   if not env or (not item.get("legacy") and item["key"] != env))
+    return entries
+
+
+def get_key():
+    entries = keys()
+    return entries[0]["key"] if entries else ""
+
+
+def write_keys(entries):
     KEY_FILE.parent.mkdir(exist_ok=True, parents=True)
     with NamedTemporaryFile(dir=KEY_FILE.parent, mode="w", delete=False) as f:
-        f.write(key)
+        json.dump(entries, f)
     os.replace(f.name, KEY_FILE)
+
+
+def lock_keys(conn):
+    # Serialize file edits and request selection across web and worker processes.
+    return conn.execute("SELECT last_id FROM youtube_rotation WHERE singleton FOR UPDATE").fetchone()["last_id"]
+
+
+def save_key(key, note=""):
+    from . import db
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{20,160}", key):
+        raise Problem("Confira o formato da chave da API.")
+    if not isinstance(note, str) or len(note) > 160 or key in note:
+        raise Problem("Confira a observação.")
+    if any(item["key"] in note for item in keys()):
+        raise Problem("Confira a observação.")
+    if any(item["key"] == key for item in keys()):
+        raise Problem("Esta chave já está cadastrada.")
+    api("channels", "id", key=key, id="UC_x5XG1OV2P6uZZ5FSM9Ttw")
+    with db.connect() as conn:
+        lock_keys(conn)
+        entries = stored_keys()
+        if any(item["key"] == key for item in entries):
+            raise Problem("Esta chave já está cadastrada.")
+        entries.append({"key": key, "note": note.strip()})
+        write_keys(entries)
+
+
+def remove_key(identifier):
+    from . import db
+    with db.connect() as conn:
+        lock_keys(conn)
+        if not any(not item.get("managed") and key_id(item["key"]) == identifier for item in keys()):
+            raise Problem("Chave indisponível.")
+        write_keys([item for item in stored_keys() if key_id(item["key"]) != identifier])
+
+
+def usage():
+    from . import db
+    with db.connect() as conn:
+        counts = {row["key_id"]: row["n"] for row in conn.execute("""
+            SELECT key_id, count(*) AS n FROM youtube_requests
+            WHERE at > now()-interval '24 hours' GROUP BY key_id""")}
+    result = []
+    for item in keys():
+        identifier = key_id(item["key"])
+        result.append(dict(id=identifier, suffix=item["key"][-4:], note=item["note"],
+                           managed=item.get("managed", False), count=counts.pop(identifier, 0)))
+    return dict(keys=result, other=sum(counts.values()))
+
+
+def next_key(conn):
+    last = lock_keys(conn)
+    entries = keys()
+    if not entries:
+        raise Problem("Configure a chave da API do YouTube em Configurações.")
+    ids = [key_id(item["key"]) for item in entries]
+    index = (ids.index(last)+1) % len(ids) if last in ids else 0
+    conn.execute("UPDATE youtube_rotation SET last_id=%s WHERE singleton", (ids[index],))
+    return entries[index]["key"]
 
 
 def parse_target(value):
@@ -73,13 +147,11 @@ def parse_target(value):
 
 
 def api(resource, part, *, key=None, page=False, **params):
-    key = key or get_key()
-    if not key:
-        raise Problem("Configure a chave da API do YouTube em Configurações.")
     # Count attempts independently of the collection transaction, including API errors.
     from . import db
     with db.connect() as conn:
-        conn.execute("INSERT INTO youtube_requests DEFAULT VALUES")
+        key = key or next_key(conn)
+        conn.execute("INSERT INTO youtube_requests (key_id) VALUES (%s)", (key_id(key),))
     try:
         response = requests.get(
             f"https://www.googleapis.com/youtube/v3/{resource}",

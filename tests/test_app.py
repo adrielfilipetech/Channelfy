@@ -14,6 +14,7 @@ from psycopg import sql
 
 from app import db, youtube as yt, worker
 
+real_api = yt.api
 CID = "UC" + "x"*22
 VID = "aB3456789_-"
 
@@ -126,6 +127,45 @@ class Integration(unittest.TestCase):
         self.assertFalse(self.dash()["demo"])
         self.assertNotIn(key,str(self.dash()))
         self.assertEqual(yt.KEY_FILE.stat().st_mode & 0o777,0o600)
+
+    def test_environment_key_and_legacy_file(self):
+        legacy, env, new = "x"*30, "y"*30, "z"*30
+        yt.KEY_FILE.write_text(legacy)
+        with patch.dict(os.environ, {"YOUTUBE_API_KEY":env}):
+            yt.save_key(new, "Projeto")
+            self.assertEqual([k["key"] for k in yt.keys()], [env,new])
+            with self.assertRaises(yt.Problem):
+                yt.remove_key(yt.key_id(env))
+        self.assertEqual([k["key"] for k in yt.keys()], [legacy,new])
+
+    @patch("app.youtube.requests.get")
+    def test_rotation_and_usage(self, get):
+        get.return_value.status_code = 200
+        get.return_value.json.return_value = {"items":[]}
+        first, second = "a"*30, "b"*30
+        yt.KEY_FILE.write_text(first)
+        payload = dict(key=second,note="Projeto B")
+        with patch.object(yt,"api",real_api):
+            self.assertEqual(self.client.post("/api/key",json=payload).status_code,200)
+            self.assertEqual(self.client.post("/api/key",json=payload).status_code,400)
+            for _ in range(3):
+                yt.api("channels","id")
+            get.return_value.status_code = 403
+            with self.assertRaises(yt.Problem):
+                yt.api("channels","id")
+        self.assertEqual([c.kwargs["headers"]["X-Goog-Api-Key"] for c in get.call_args_list],
+                         [second,first,second,first,second])
+        with db.connect() as conn:
+            conn.execute("INSERT INTO youtube_requests VALUES(now()),(now()-interval '25 hours')")
+        usage = self.client.get("/api/keys").json
+        self.assertNotIn(first,str(usage))
+        self.assertNotIn(second,str(usage))
+        self.assertEqual(usage["other"],1)
+        self.assertEqual([k["count"] for k in usage["keys"]],[2,3])
+        self.assertEqual(usage["keys"][1]["note"],"Projeto B")
+        self.assertEqual(self.client.delete("/api/keys/"+usage["keys"][0]["id"],json={}).status_code,200)
+        self.assertEqual(yt.get_key(),second)
+        self.assertEqual(yt.usage()["other"],3)
 
     def test_collection_persists_every_read(self):
         self.add()

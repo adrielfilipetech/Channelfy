@@ -32,6 +32,10 @@ def init():
         CREATE UNIQUE INDEX IF NOT EXISTS group_names ON channel_groups(lower(name));
         ALTER TABLE channels ADD COLUMN IF NOT EXISTS group_id int REFERENCES channel_groups ON DELETE SET NULL;
         CREATE TABLE IF NOT EXISTS youtube_requests (at timestamptz NOT NULL DEFAULT now());
+        ALTER TABLE youtube_requests ADD COLUMN IF NOT EXISTS key_id text;
+        CREATE TABLE IF NOT EXISTS youtube_rotation (
+          singleton boolean PRIMARY KEY CHECK(singleton), last_id text);
+        INSERT INTO youtube_rotation(singleton) VALUES(true) ON CONFLICT DO NOTHING;
         CREATE INDEX IF NOT EXISTS requests_at ON youtube_requests(at);
         CREATE TABLE IF NOT EXISTS videos (
           id text PRIMARY KEY, channel text NOT NULL REFERENCES channels ON DELETE CASCADE,

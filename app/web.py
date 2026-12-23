@@ -67,9 +67,20 @@ def dashboard():
     return history.load(request.args)
 
 
+@app.get("/api/keys")
+def key_usage():
+    return yt.usage()
+
+
+@app.delete("/api/keys/<identifier>")
+def remove_key(identifier):
+    yt.remove_key(identifier)
+    return {"ok": True}
+
+
 @app.post("/api/key")
 def key():
-    yt.save_key(str(body().get("key", "")).strip())
+    yt.save_key(str(body().get("key", "")).strip(), body().get("note", ""))
     return {"ok": True}
 
 

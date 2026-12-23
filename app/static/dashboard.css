@@ -429,3 +429,9 @@ dialog:has(#compareLink) {width:min(640px,96vw)}
 .tracking strong {display:flex;align-items:center;gap:9px;font-size:14px}
 .tracking strong::before {content:"";width:9px;height:9px;flex:none;border-radius:50%;background:#9296a2}
 .tracking strong.is-active::before {background:#16a36a}
+
+.usage {cursor:pointer;border-radius:7px;padding:4px}
+.usage:hover,.usage:focus-visible {background:var(--soft)}
+#key-usage .key-row {margin:0;padding:12px 0;border-bottom:1px solid var(--color-border)}
+.key-row div {flex:1;overflow-wrap:anywhere}
+.key-row b {font-variant-numeric:tabular-nums}

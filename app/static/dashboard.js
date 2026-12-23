@@ -92,7 +92,7 @@ function frame(){
     <div class="inline">${data.demo?`<button class="short-demo" data-action="connect" title="${tr('connect_youtube')}">Demo</button>`:''}${c?`<span class="sync inline" title="${stamp(c.last_at)}">${tr('last_snapshot')} ${ago(c.last_at)}</span>
     ${ibtn('refresh','RefreshCw',tr("collect_now"))}<i class="line"></i>`:''}
     ${ibtn('theme',getEffectiveTheme()==='dark'?'Sun':'Moon',tr("toggle_theme"))}
-    <small class="usage"><b>${fmt(data.requests24)}</b> ${tr('request_count')}<br>${tr('requests24')}</small></div>`
+    <button class="usage" data-action="usage" title="${tr('api_usage')}"><b>${fmt(data.requests24)}</b> ${tr('request_count')}<br>${tr('requests24')}</button></div>`
 }
 function periodButton(){
   const options={1:tr("today"),7:tr("last_7_days"),14:tr("last_14_days"),28:tr("last_28_days")}
@@ -234,8 +234,8 @@ async function showBackups(){
 function settingsPanel(){
   return languagePicker()+`<section class="card panel"><h2>${tr('youtube_connection')}</h2>
     <div class="row-item between"><div><strong>YouTube Data API v3</strong>
-    <p>${data.env?tr("key_managed_in_env"):data.key?tr("key_saved_on_the_local_server"):tr("enter_your_key_to_start_collecting_public")}</p></div>
-    ${data.env?'':btn('connect',data.key?tr("change_key"):tr("set_api_key"),'KeyRound')}</div>
+    <p>${tr('rotation_help')}</p></div>
+    ${btn('usage',tr('api_usage'),'Activity')}${btn('connect',tr('add_api'),'KeyRound')}</div>
     <div class="row-item"><strong>${tr('data_and_privacy')}</strong>
     <p>${tr('public_youtube_snapshots_stay_in_local_pos')}</p>
     <p><a target="_blank" rel="noopener" href="https://www.youtube.com/t/terms">${tr('youtube_terms')}</a> · <a target="_blank" rel="noopener" href="https://policies.google.com/privacy">${tr('google_privacy')}</a></p></div></section>
@@ -360,10 +360,37 @@ function hoursField(value){
   return `<label class="field"><span class="field-label">${tr('collection_interval')}</span><div class="select-wrap">
     <select class="select" name="hours">${data.intervals.map(n=>`<option value="${n}" ${value===n?'selected':''}>${interval(n)}</option>`).join('')}</select></div></label>`
 }
+function usageRows({keys,other}){
+  const total=keys.reduce((n,k)=>n+k.count,other)
+  const rows=keys.map(k=>`<div class="between key-row">
+    <div><strong>${esc(k.note||tr('api_key_alt'))}</strong><p>•••• ${esc(k.suffix)}</p></div>
+    <b>${fmt(k.count)}</b>${k.managed?'':ibtn('removeKey','Trash2',tr('remove_api'),k.id,'danger')}
+  </div>`).join('')
+  return `<p><strong>${fmt(total)} ${tr('request_count')} ${tr('requests24')}</strong></p>
+    ${rows}${other?`<div class="between key-row"><span>${tr('other_api')}</span><b>${fmt(other)}</b></div>`:''}`
+}
+async function showUsage(){
+  const usage=await api('keys')
+  modal.innerHTML=`<div class="between"><h2>${tr('api_usage')}</h2>${ibtn('close','X',tr('close'))}</div>
+    <div class="form"><div id="key-usage">${usageRows(usage)}</div>
+    <p>${tr('rotation_help')}</p>${btn('connect',tr('add_api'),'Plus','btn_act')}</div>`
+  modal.showModal()
+}
+let usageTimer
+function refreshUsage(){
+  const list=$('#key-usage')
+  if(!modal.open||!list||usageTimer)return
+  usageTimer=setTimeout(async()=>{
+    usageTimer=null
+    if(!modal.open||!list.isConnected)return
+    try{list.innerHTML=usageRows(await api('keys'))}catch(err){notify(err.message)}
+  },1000)
+}
 function connect(){
   const first=!data.key
   dialog(tr("connect_youtube"),`<p>${tr('enable_youtube_data_api_v3_in')} <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> ${tr('and_create_an')} <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">${tr('api_key')}</a> ${tr('restricted_to_this_service')}</p>
     ${field('key',tr("api_key_alt"),'password',`placeholder="${tr('paste_your_key')}" autocomplete="off" minlength="20" maxlength="160"`)}
+    <label class="field">${tr('api_note')}<input class="input" name="note" maxlength="160" autocomplete="off"></label>
     <p>${tr('the_server_checks_your_key_with_google_and')} <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">${tr('youtube_terms')}</a>. ${tr('see_the')} <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">${tr('google_privacy_policy')}</a>.</p>`,
     tr("verify_and_save"),async values=>{
       await api('key','POST',values)
@@ -506,6 +533,12 @@ document.addEventListener('click',async e=>{
       case 'video':return navigate('videos',v)
       case 'back':return navigate('videos')
       case 'add':return add()
+      case 'usage':return await showUsage()
+      case 'removeKey':return dialog(tr('remove_api'),`<p>${esc(b.closest('.key-row').firstElementChild.innerText)} · ${tr('remove_api_help')}</p>`,tr('remove_api'),async()=>{
+        await api('keys/'+v,'DELETE')
+        await load()
+        await showUsage()
+      },true)
       case 'connect':return connect()
       case 'custom':return custom()
       case 'period':preset=+v;return load()
@@ -590,6 +623,7 @@ function listen(){
   stream=new EventSource('/api/events')
   stream.onmessage=({data:event})=>{
     if(event==='request'){
+      refreshUsage()
       const counter=$('.usage b')
       if(counter&&data)counter.textContent=fmt(++data.requests24)
       return
