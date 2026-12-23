@@ -248,6 +248,30 @@ class Integration(unittest.TestCase):
         self.assertIn("segundo lote",self.dash()["runs"][0]["error"])
         self.assertEqual(self.dash(video=VID)["latest"]["views"], 500)
 
+    def test_manual_tracking_deadline(self):
+        self.add()
+        path = "/api/videos/"+VID
+        settings = dict(channel=CID, pinned=True, paused=False, cadence=3)
+        for days in [0, -1, True, 1.5, 3651]:
+            self.assertEqual(self.client.patch(path,json=dict(settings,days=days)).status_code,400)
+        self.assertEqual(self.client.patch(path,json=dict(settings,days=5)).status_code,200)
+        video = self.dash()["catalog"][0]
+        self.assertEqual(video["cadence"],3)
+        with db.connect() as c:
+            self.assertTrue(c.execute("""SELECT due<=now() AND auto_until=due+interval '5 days'
+                                         AS ok FROM videos""").fetchone()["ok"])
+        self.client.patch("/api/channels/"+CID,json={"launch_days":0})
+        self.client.patch(path,json=dict(settings,keep_until=True,cadence=2))
+        updated = self.dash()["catalog"][0]
+        self.assertEqual(updated["auto_until"],video["auto_until"])
+        self.assertEqual(updated["cadence"],2)
+        with db.connect() as c:
+            c.execute("UPDATE videos SET auto_until=now(),due=now()")
+        db.individual(CID)
+        db.pause_expired_tracking()
+        self.assertTrue(self.dash()["catalog"][0]["paused"])
+        self.assertEqual(self.dash(video=VID)["count"],1)
+
     def test_selection_pause_and_cadence(self):
         self.add()
         def change(paused, cadence):

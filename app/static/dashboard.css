@@ -424,3 +424,8 @@ dialog:has(#compareLink) {width:min(640px,96vw)}
 #candidates small {color:var(--color-text-muted)}
 .comparison .comparison-footer {flex-wrap:wrap;margin:0;gap:12px}
 .export-links strong {margin-right:4px;white-space:nowrap;font-size:13px}
+
+.tracking {flex-wrap:wrap}
+.tracking strong {display:flex;align-items:center;gap:9px;font-size:14px}
+.tracking strong::before {content:"";width:9px;height:9px;flex:none;border-radius:50%;background:#9296a2}
+.tracking strong.is-active::before {background:#16a36a}

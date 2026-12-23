@@ -223,7 +223,7 @@ def individual(channel):
         lock(conn, channel)
         ids = [v["id"] for v in conn.execute("""
           SELECT id FROM videos WHERE channel=%s AND NOT paused AND cadence IS NOT NULL
-            AND due<=now() ORDER BY due LIMIT 50""", (channel,))]
+            AND (auto_until IS NULL OR auto_until>now()) AND due<=now() ORDER BY due LIMIT 50""", (channel,))]
         if not ids:
             return
         error, batch = None, []
@@ -243,7 +243,7 @@ def comments():
     # A bounded queue, independent of the channel scan. Retry failures later.
     for _ in range(3):
         with connect() as conn:
-            v = conn.execute("""SELECT id FROM videos WHERE NOT paused AND (pinned OR included OR auto_until>now())
+            v = conn.execute("""SELECT id FROM videos WHERE NOT paused AND (auto_until>now() OR (auto_until IS NULL AND (pinned OR included)))
               AND comment_due<=now() ORDER BY comment_due,seen DESC LIMIT 1 FOR UPDATE SKIP LOCKED""").fetchone()
             if not v:
                 return

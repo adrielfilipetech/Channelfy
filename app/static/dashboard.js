@@ -298,7 +298,7 @@ function body(){
   if(page==='videos'&&!selected())return html+launchPanel()+`<section class="card panel compare-bar">
     <div class="between">${btn('mode',modeLabel(channel()),'SlidersHorizontal','compact')}
     ${btn('pickVideos',tr('compare'),'ChartNoAxesCombined','btn_act')}</div></section>`+videoTable(true)
-  if(selected()&&!data.demo)html+=`<div class="between"><a href="https://www.youtube.com/watch?v=${esc(data.video)}" target="_blank" rel="noopener" class="link">${tr('watch_on_youtube')} ${icon('ExternalLink')}</a>${btn('configure',description(selected()),'Settings','compact',data.video)}</div>`
+  if(selected()&&!data.demo)html+=`<div class="between"><a href="https://www.youtube.com/watch?v=${esc(data.video)}" target="_blank" rel="noopener" class="link">${tr('watch_on_youtube')} ${icon('ExternalLink')}</a></div>${trackingPanel(selected())}`
   if(!data.latest)return html+`<section class="card empty">${icon('CalendarDays')}<h2>${tr('no_snapshots_in_this_period')}</h2>${tr('choose_another_period_to_see_available_dat')}${btn('period',tr("last_28_days"),'CalendarDays','','28')}</section>`+(page==='overview'&&!selected()?videoTable():'')
   if(page==='reports')html+=reportList()
   if(!data.demo && data.count===1)html+=`<div class="alert alert--info">${tr('first_snapshot_saved_the_chart_shows_the_l')}</div>`
@@ -620,21 +620,59 @@ function modeForm(){
       await load();notify(tr("check_scheduled_the_list_will_refresh_auto"))
     })
 }
-function configureVideo(id){
-  const v=data.catalog.find(x=>x.id===id)
-  dialog(tr("track_video"),`<p>${esc(v.title)}</p>
-    <label class="field">${tr('tracking_alt')}<select class="select" name="state">
-      ${[['on',tr("enabled_keep_selected")],['auto',tr("follow_channel_rule")],['off',tr("disabled")]].map(([k,t])=>`<option value="${k}" ${(v.paused?'off':v.pinned?'on':'auto')===k?'selected':''}>${t}</option>`).join('')}
-    </select></label>
-    <label class="field">${tr('individual_interval')}<select class="select" name="cadence"><option value="">${tr('use_channel_interval')}</option>
-    ${data.intervals.map(h=>`<option value="${h}" ${h===v.cadence?'selected':''}>${interval(h)}</option>`).join('')}</select></label>
-    <p>${tr('a_custom_interval_keeps_this_video_selecte')}</p>`,tr("save"),async x=>{
-      await api('videos/'+id,'PATCH',{channel:data.channel,paused:x.state==='off',pinned:x.state==='on'||(x.state!=='off'&&!!x.cadence),cadence:x.state==='off'?null:+x.cadence||null})
-      await load();notify(tr("tracking_updated"))
-    })
+function tracking(v){
+  return !v.paused && (v.auto_until ? Date.parse(v.auto_until)>Date.now() : v.pinned||v.included)
+}
+function deadline(v){
+  return tr('track_end')+' '+date(v.auto_until)+' · '+v.auto_until.slice(11,16)+' '+esc(data.zone)
 }
 function description(v){
-  return v.paused?(v.auto_until?tr("tracking_ended"):tr("paused")):v.auto_until?`${tr('new_release_until')} `+stamp(v.auto_until):v.cadence?interval(v.cadence):v.pinned?tr("tracking_active"):v.included?tr("channel_interval"):tr("not_selected")
+  if(!tracking(v))return tr('inactive_video')+(v.auto_until?' · '+tr('tracking_ended'):'')
+  return [tr('tracking_active'),interval(v.cadence||channel().hours),v.auto_until&&deadline(v)].filter(Boolean).join(' · ')
+}
+function trackingPanel(v){
+  const active=tracking(v)
+  return `<section class="card panel between tracking">
+    <strong class="${active?'is-active':''}">${description(v)}</strong>
+    ${btn('configure',active?tr('edit_tracking'):tr('track_video'),active?'Settings':'Activity',active?'compact':'btn_act',v.id)}
+  </section>`
+}
+function configureVideo(id){
+  const v=data.catalog.find(x=>x.id===id)
+  const active=tracking(v)
+  const current=!active?'on':v.auto_until?'keep':v.pinned?'on':'auto'
+  const modes=[['on',tr('always_track')],['timed',tr('timed_track')],['auto',tr('follow_channel_rule')],['off',tr('stop_track')]]
+  if(current==='keep')modes.unshift(['keep',deadline(v)])
+  dialog(active?tr('edit_tracking'):tr('track_video'),`<p>${esc(v.title)}</p>
+    <strong>${description(v)}</strong>
+    <label class="field">${tr('tracking_mode')}<select class="select" name="state">
+      ${modes.map(([k,t])=>`<option value="${k}" ${current===k?'selected':''}>${t}</option>`).join('')}
+    </select></label>
+    ${field('days',tr('track_days'),'number','min="1" max="3650" value="7"')}
+    <label class="field">${tr('stats_frequency')}<select class="select" name="cadence">
+      <option value="">${tr('use_channel_interval')} · ${interval(channel().hours)}</option>
+      ${data.intervals.map(h=>`<option value="${h}" ${h===v.cadence?'selected':''}>${interval(h)}</option>`).join('')}
+    </select></label><p data-help></p>`,tr('save'),async x=>{
+      if(x.state==='keep' && +x.cadence===v.cadence)return
+      await api('videos/'+id,'PATCH',{channel:data.channel,paused:x.state==='off',
+        pinned:['on','timed','keep'].includes(x.state),cadence:+x.cadence||null,
+        days:x.state==='timed'?+x.days:null,keep_until:x.state==='keep'})
+      await load();notify(tr('tracking_updated'))
+    })
+  const {state,days,cadence}=modal.querySelector('form').elements
+  const help={on:tr('always_help'),timed:tr('timed_help'),auto:tr('auto_help'),off:tr('stop_help')}
+  function update(){
+    const mode=state.value
+    days.closest('label').hidden=days.disabled=mode!=='timed'
+    cadence.closest('label').hidden=cadence.disabled=['auto','off'].includes(mode)
+    cadence.options[0].disabled=mode!=='on'
+    if(cadence.options[0].disabled&&!cadence.value)cadence.value=channel().hours
+    const hint=modal.querySelector('[data-help]')
+    hint.hidden=mode==='keep'
+    hint.textContent=help[mode]||''
+  }
+  state.onchange=update
+  update()
 }
 function extras(){
   const v=selected(), r=data.reach

@@ -125,7 +125,7 @@ def edit(channel):
                 WHERE id=%s""",(days,channel))
             conn.execute("""UPDATE videos SET auto_until=published+%s*interval '1 day',
                           paused=published+%s*interval '1 day'<=now()
-                          WHERE channel=%s AND auto_until>now() AND NOT paused""",(days,days,channel))
+                          WHERE channel=%s AND auto_until>now() AND NOT pinned AND NOT paused""",(days,days,channel))
         elif "mode" in body():
             mode, recent = body()["mode"], body().get("recent")
             if mode not in ("all","selected","recent") or type(recent) is not int or not 1 <= recent <= 5000:
@@ -156,10 +156,21 @@ def pin(video):
                 db.validate_hours(cadence)
             if type(data["paused"]) is not bool:
                 raise yt.Problem("Estado inválido.")
-            result = conn.execute("""UPDATE videos SET auto_until=NULL,pinned=%s,paused=%s,cadence=%s,
-                due=seen+%s::int*interval '1 hour',comment_due=now()
-                WHERE id=%s AND channel=%s""",
-                (data["pinned"],data["paused"],cadence,cadence,video,data["channel"]))
+            days = data.get("days")
+            keep = data.get("keep_until") is True
+            if days is not None or keep:
+                if data["paused"] or not data["pinned"] or cadence is None:
+                    raise yt.Problem("Escolha a frequência do rastreamento.")
+                if days is not None and (keep or type(days) is not int or not 1 <= days <= 3650):
+                    raise yt.Problem("Informe de 1 a 3650 dias.")
+            result = conn.execute("""UPDATE videos SET
+                auto_until=CASE WHEN %s THEN auto_until ELSE now()+%s::int*interval '1 day' END,
+                pinned=%s,paused=%s,cadence=%s,
+                due=CASE WHEN %s THEN now() ELSE seen+%s::int*interval '1 hour' END,
+                comment_due=now()
+                WHERE id=%s AND channel=%s AND (NOT %s OR auto_until>now())""",
+                (keep,days,data["pinned"],data["paused"],cadence,days is not None,
+                 cadence,video,data["channel"],keep))
         else:
             result = conn.execute("UPDATE videos SET pinned=%s WHERE id=%s AND channel=%s",
                                   (data["pinned"], video, data["channel"]))

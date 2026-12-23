@@ -360,9 +360,9 @@
     "fr": "Comparer"
   },
   "track_video": {
-    "pt": "Monitorar vídeo",
+    "pt": "Rastrear vídeo",
     "en": "Track video",
-    "es": "Monitorizar vídeo",
+    "es": "Rastrear vídeo",
     "fr": "Suivre la vidéo"
   },
   "view_performance": {
@@ -1272,7 +1272,7 @@
     "fr": "Nouveauté jusqu’au"
   },
   "tracking_active": {
-    "pt": "Monitoramento ativo",
+    "pt": "Rastreamento ativo",
     "en": "Tracking active",
     "es": "Seguimiento activo",
     "fr": "Suivi actif"
@@ -1948,5 +1948,83 @@
     "en": "This group already exists.",
     "es": "Este grupo ya existe.",
     "fr": "Ce groupe existe déjà."
+  },
+  "inactive_video": {
+    "pt": "Sem rastreamento",
+    "en": "Not tracked",
+    "es": "Sin seguimiento",
+    "fr": "Suivi inactif"
+  },
+  "edit_tracking": {
+    "pt": "Editar rastreamento",
+    "en": "Edit tracking",
+    "es": "Editar seguimiento",
+    "fr": "Modifier le suivi"
+  },
+  "tracking_mode": {
+    "pt": "Como rastrear",
+    "en": "Tracking mode",
+    "es": "Modo de seguimiento",
+    "fr": "Mode de suivi"
+  },
+  "always_track": {
+    "pt": "Sem prazo final",
+    "en": "Until stopped",
+    "es": "Sin fecha límite",
+    "fr": "Sans date de fin"
+  },
+  "timed_track": {
+    "pt": "Por um número de dias",
+    "en": "For a number of days",
+    "es": "Durante varios días",
+    "fr": "Pour une durée en jours"
+  },
+  "stop_track": {
+    "pt": "Parar de rastrear",
+    "en": "Stop tracking",
+    "es": "Detener seguimiento",
+    "fr": "Arrêter le suivi"
+  },
+  "track_days": {
+    "pt": "Duração em dias (1 a 3650)",
+    "en": "Duration in days (1–3650)",
+    "es": "Duración en días (1–3650)",
+    "fr": "Durée en jours (1 à 3650)"
+  },
+  "track_end": {
+    "pt": "Até",
+    "en": "Until",
+    "es": "Hasta",
+    "fr": "Jusqu’au"
+  },
+  "stats_frequency": {
+    "pt": "Frequência de consulta das estatísticas",
+    "en": "Statistics check frequency",
+    "es": "Frecuencia de consulta de estadísticas",
+    "fr": "Fréquence de collecte des statistiques"
+  },
+  "timed_help": {
+    "pt": "O prazo começa ao salvar. A primeira consulta entra na fila agora. Ao fim do prazo, o rastreamento para e o histórico fica salvo.",
+    "en": "The period starts when you save. The first check is queued immediately. Tracking stops at the deadline and history is kept.",
+    "es": "El plazo comienza al guardar. La primera consulta se programa de inmediato. Al finalizar, el seguimiento se detiene y se conserva el historial.",
+    "fr": "La période commence à l’enregistrement. La première collecte est programmée immédiatement. Le suivi s’arrête à la fin et l’historique est conservé."
+  },
+  "auto_help": {
+    "pt": "Só rastreia enquanto o vídeo estiver na seleção do canal. Vídeos antigos podem ficar de fora.",
+    "en": "Only tracks videos in the channel selection. Older videos may be excluded.",
+    "es": "Solo sigue los vídeos seleccionados por el canal. Los antiguos pueden quedar fuera.",
+    "fr": "Seules les vidéos sélectionnées par la chaîne sont suivies. Les anciennes peuvent être exclues."
+  },
+  "always_help": {
+    "pt": "Continua rastreando mesmo quando o vídeo sai da lista de recentes.",
+    "en": "Keeps tracking even after the video leaves the recent list.",
+    "es": "El seguimiento continúa aunque el vídeo salga de la lista de recientes.",
+    "fr": "Le suivi continue même si la vidéo quitte la liste des vidéos récentes."
+  },
+  "stop_help": {
+    "pt": "As consultas param e o histórico fica salvo.",
+    "en": "Checks stop and history is kept.",
+    "es": "Las consultas se detienen y se conserva el historial.",
+    "fr": "La collecte s’arrête et l’historique est conservé."
   }
 }

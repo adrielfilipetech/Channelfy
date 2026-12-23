@@ -54,7 +54,7 @@ def run():
                 with db.connect() as conn:
                     rows = conn.execute("""UPDATE videos SET thumb_due=now()+interval '15 minutes'
                         WHERE id IN (SELECT id FROM videos WHERE thumb_due<=now() AND NOT paused
-                        AND (pinned OR included OR auto_until>now()) AND image LIKE 'https://i.ytimg.com/%%'
+                        AND (auto_until>now() OR (auto_until IS NULL AND (pinned OR included))) AND image LIKE 'https://i.ytimg.com/%%'
                         ORDER BY thumb_due,published DESC LIMIT 24 FOR UPDATE SKIP LOCKED)
                         RETURNING id,image,thumb_due""").fetchall()
                 list(pool.map(observe,rows))
