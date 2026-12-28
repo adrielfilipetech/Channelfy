@@ -28,6 +28,8 @@ Compare views, likes and comments side by side and export the results as PDF, Ex
 
 ## Data and backups
 
+For manual upgrades, run `workdir=$(sh ops/maintenance-dir.sh update)` on the server. Save patches, logs and rollback files in `"$workdir"`. Each run creates a private directory under `~/channelfy-maintenance/`. Daily backup rotation leaves these files untouched.
+
 - Keep Docker running for scheduled checks. History is kept indefinitely unless you remove the channel. The dashboard defaults to 28 days. Use a custom range for older data. Thumbnail frequency measures local observations, not viewer impressions.
 - Download a PostgreSQL dump from Settings or use the daily 03:00 backup in `backups/` (default time zone `America/Sao_Paulo`). API keys and their optional notes are stored separately in the config volume.
 - Settings lists automatic backups and their sizes in MB. Set `BACKUP_LIMIT` in `.env` to a positive integer (default 2), then run `docker compose up -d`. After each validated daily backup, only the newest configured number of daily files are kept. Manual downloads are separate.
