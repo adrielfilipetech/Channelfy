@@ -135,10 +135,26 @@ def load(args, detail=False, include_comments=False, comparison=False):
         if args.get("home") == "1" and not detail:
             # The carousel uses one batch of channel snapshots, independent of video filters.
             recent = defaultdict(list)
+            cutoff = now - timedelta(days=7)
             if example:
-                recent[selected] = [r for r in demo.observations(now, now-timedelta(days=28), now+timedelta(days=1))
-                                    if not r["video"]]
+                rows = demo.observations(now, cutoff, now+timedelta(days=1))
+                recent[demo.CHANNEL_ID] = [r for r in rows if not r["video"]]
+                latest = {r["video"]: r for r in rows if r["video"]}
+                averages = {demo.CHANNEL_ID: {
+                    key: sum(r[key] for r in latest.values()) / len(latest)
+                    for key in ("likes", "comments")
+                }}
             else:
+                # Each counter may be unavailable on a different snapshot.
+                averages = {r["channel"]: r for r in conn.execute("""
+                    SELECT v.channel, avg(l.likes)::float8 AS likes, avg(c.comments)::float8 AS comments
+                    FROM videos v LEFT JOIN LATERAL (
+                        SELECT likes FROM samples WHERE channel=v.channel AND video=v.id
+                        AND likes IS NOT NULL ORDER BY at DESC LIMIT 1
+                    ) l ON true LEFT JOIN LATERAL (
+                        SELECT comments FROM samples WHERE channel=v.channel AND video=v.id
+                        AND comments IS NOT NULL ORDER BY at DESC LIMIT 1
+                    ) c ON true GROUP BY v.channel""")}
                 for row in conn.execute("""
                     SELECT c.id, s.at, s.views, s.subscribers, s.uploads
                     FROM channels c CROSS JOIN LATERAL (
@@ -146,6 +162,14 @@ def load(args, detail=False, include_comments=False, comparison=False):
                         WHERE channel=c.id AND video='' ORDER BY at DESC LIMIT 28
                     ) s ORDER BY s.at"""):
                     recent[row["id"]].append(row)
+            if example:
+                baselines = {demo.CHANNEL_ID: next(r for r in recent[demo.CHANNEL_ID] if r["at"] >= cutoff)}
+            else:
+                baselines = {r["id"]: r for r in conn.execute("""
+                    SELECT c.id, s.at, s.views FROM channels c CROSS JOIN LATERAL (
+                        SELECT at, views FROM samples WHERE channel=c.id AND video=''
+                        AND at >= %s ORDER BY at LIMIT 1
+                    ) s""", (cutoff,))}
             _, launches = rankings(conn, now, example=example)
             for ch in config["channels"]:
                 releases = launches[ch["id"]]
@@ -153,6 +177,14 @@ def load(args, detail=False, include_comments=False, comparison=False):
                 ch["launch_count"] = len(releases)
                 series = recent[ch["id"]][-28:]
                 ch["summary"] = serialize(series[-1]) if series else {}
+                means = averages.get(ch["id"], {})
+                ch["likes_per_video"] = means.get("likes")
+                ch["comments_per_video"] = means.get("comments")
+                base = baselines.get(ch["id"])
+                ch["growth"] = None
+                if (series and base and base["views"] and series[-1]["views"] is not None
+                        and base["at"] < series[-1]["at"]):
+                    ch["growth"] = (series[-1]["views"] - base["views"]) / base["views"]
                 ch["trend"] = [s["views"] for s in series]
             config.update(labels=LABELS, video="", channel=selected if selected in recent else "")
             return config

@@ -2,9 +2,9 @@
 
 A local YouTube dashboard built with Flask, PostgreSQL and AiraKit. Track channels and new uploads, compare public videos across channels, review comment threads and export PDF, Excel or PNG reports.
 
-![Channelfy dashboard showing 28 days of fictional channel metrics and top videos](docs/dashboard.png)
+![Channelfy dashboard showing average likes and comments per video and seven channels ranked by view growth](docs/dashboard.png)
 
-*Design Lab is a fictional channel. All data shown is simulated.*
+*All channels and metrics shown are fictional.*
 
 ## Run locally
 

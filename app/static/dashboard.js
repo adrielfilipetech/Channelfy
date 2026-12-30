@@ -65,6 +65,7 @@ async function load(changes={},silent=false){
     for(const k of Object.keys(out.labels||{}))out.labels[k]=translate(out.labels[k])
     for(const r of out.runs||[]){ r.origin=translate(r.origin);r.error=translate(r.error) }
     for(const v of out.catalog||[])v.comment_error=translate(v.comment_error)
+    if(page==='home')out.channels.sort((a,b)=>(b.growth??-Infinity)-(a.growth??-Infinity))
     data=out
     query=next
     if(!data.metrics?.includes(metric)) metric='views'
@@ -87,7 +88,8 @@ function frame(){
     <p>${tr('explore_the_dashboard_with_sample_data')}</p>${btn('connect',tr("connect_youtube"),'Plus')}</div>`:'')+
     `<div class="server inline"><i class="dot"></i>${tr('local_server')}</div>`
   const menu=data.channels.map(ch=>item('channel',avatar(ch)+`<span class="ellipsis">${esc(ch.title)}</span>`,ch.id,'',ch===c)).join('')
-  $('#bar').innerHTML=`<div class="inline">${ibtn('menu','Menu',tr("open_menu"),'','mobile')}
+  $('#bar').innerHTML=`<div class="inline">${ibtn('menu','Menu',tr("open_menu"))}
+    <a href="#home" class="bar-logo"><img width="34" height="34" alt="" src="/static/channelfy.svg">Channelfy</a>
     ${c?pop(identity(c),menu+'<hr>'+item('add',tr("add_channel"),'','Plus'),'channel',true):btn('add',tr("add_channel"),'Plus')}</div>
     <div class="inline">${data.demo?`<button class="short-demo" data-action="connect" title="${tr('connect_youtube')}">Demo</button>`:''}${c?`<span class="sync inline" title="${stamp(c.last_at)}">${tr('last_snapshot')} ${ago(c.last_at)}</span>
     ${ibtn('refresh','RefreshCw',tr("collect_now"))}<i class="line"></i>`:''}
@@ -246,13 +248,21 @@ function settingsPanel(){
     <div class="row-item" id="backupInventory" aria-live="polite"></div>
     <div class="row-item between"><strong>${tr('appearance')}</strong>${btn('theme',tr("toggle_theme"),'Sun','compact')}</div></section>`
 }
+const growthFormat=new Intl.NumberFormat(locale,{style:'percent',maximumFractionDigits:2,signDisplay:'exceptZero'})
+const compactCount=new Intl.NumberFormat(locale,{notation:'compact',maximumFractionDigits:2})
 let featuredId='', paused=false, slideTimer
+function revealRank(){
+  const row=$('.home-row.current'), list=$('.rank-list')
+  if(row && list.scrollHeight>list.clientHeight)
+    list.scrollTop=row.offsetTop-(list.clientHeight-row.offsetHeight)/2
+}
 function rotate(step){
   const channels=data.channels
   const i=channels.findIndex(c=>c.id===featuredId)
   featuredId=channels[(i+step+channels.length)%channels.length].id
   $('#spotlight').innerHTML=spotlight()
   document.querySelectorAll('[data-show]').forEach(el=>el.classList.toggle('current',el.dataset.show===featuredId))
+  revealRank()
 }
 function startSlides(){
   clearInterval(slideTimer)
@@ -261,13 +271,17 @@ function startSlides(){
     if(!document.hidden&&!modal.open&&$('#spotlight')&&!$('#spotlight:focus-within'))rotate(1)
   },10000)
 }
+const averageFormat=new Intl.NumberFormat(locale,{maximumFractionDigits:1})
+const perVideo=n=>n==null?'—':n>=10000?compactCount.format(n):averageFormat.format(n)
 function spotlight(){
-  const i=data.channels.findIndex(c=>c.id===featuredId), c=data.channels[i]
+  const channels=data.channels, i=channels.findIndex(c=>c.id===featuredId), c=channels[i]
   const leader=c.launch_leader
   return `<div class="between"><button class="channel" data-action="channel" data-value="${esc(c.id)}">${identity(c)}</button>
     <small>${tr('last_snapshot')} · ${stamp(c.summary.at)}　${i+1} / ${data.channels.length}</small></div>
     <div class="home-stats">${['views','subscribers','uploads'].map((k,j)=>`<div>
-      <div class="inline">${glyph(symbols[k],colors[j])}${data.labels[k]}</div><strong>${fmt(c.summary[k])}</strong></div>`).join('')}</div>
+      <div class="inline">${glyph(symbols[k],colors[j])}${data.labels[k]}</div><strong title="${fmt(c.summary[k])}">${c.summary[k]>=1e8?compactCount.format(c.summary[k]):fmt(c.summary[k])}</strong></div>`).join('')}
+      <div><div class="inline">${glyph(symbols.comments,'#16ae85')}${tr('engagement_average')}</div>
+      <strong class="engagement">${perVideo(c.likes_per_video)} <span>/</span> ${perVideo(c.comments_per_video)}</strong></div></div>
     ${leader?`<button class="launch-leader" data-action="launchRanking" data-value="${esc(c.id)}">
       ${leader.image?`<img class="thumb" alt="" src="${esc(leader.image)}">`:glyph('SquarePlay')}
       <span><b>1/${c.launch_count} · ${tr('launch_ranking')}</b><strong>${esc(leader.title)}</strong>
@@ -281,11 +295,12 @@ function homePanel(){
     ${ibtn('prevSlide','ChevronLeft',tr('previous_channel'))}
     <button class="btn compact" data-action="pauseSlides">${paused?tr('resume_slides'):tr('pause_slides')}</button>
     ${ibtn('nextSlide','ChevronRight',tr('next_channel'))}</div>`:''
-  return `<section class="card panel showcase"><div id="spotlight" aria-live="off">${spotlight()}</div>${controls}</section>
-    <section class="card panel"><div class="between"><h2>${tr('channels')} · ${data.channels.length}</h2><small>${tr('recent_views')}</small></div>
+  return `<div class="wall"><section class="card panel showcase"><div id="spotlight" aria-live="off">${spotlight()}</div>${controls}</section>
+    <section class="card panel ranking"><h2>${tr('growth_title')} · ${data.channels.length}</h2>
+    <p>${tr('growth_window')}</p><div class="rank-list">
     ${data.channels.map((c,i)=>`<button class="home-row ${c.id===featuredId?'current':''}" data-show="${esc(c.id)}" data-action="channel" data-value="${esc(c.id)}">
-      <span class="channel">${identity(c)}</span><span class="trend-line">${spark(c.trend,colors[0],'home'+i)}</span>
-      <strong>${fmt(c.summary.views)}</strong>${icon('ChevronRight')}</button>`).join('')}</section>`
+      <b>${c.growth==null?'—':i+1}</b><span class="channel">${identity(c)}</span>
+      <strong>${c.growth==null?'—':growthFormat.format(c.growth)}</strong></button>`).join('')}</div></section></div>`
 }
 function body(){
   if(page==='home'&&data.channels.length)return homePanel()
@@ -322,6 +337,7 @@ function render(live=false){
   frame()
   $('#content').innerHTML=heading()+'<div class="stack">'+body()+'</div>'
   if(page==='settings')showBackups()
+  if(page==='home')revealRank()
   if(!live||!slideTimer)startSlides()
   if(searchInput&&$('#search')){
     $('#search').focus({preventScroll:true})
@@ -498,6 +514,7 @@ document.addEventListener('input',e=>{
 })
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-action]')
+  if(b?.dataset.action!=='menu' && e.target.closest('#bar'))document.body.classList.remove('open')
   if(b?.dataset.action==='toggle'){
     const list=b.nextElementSibling, opening=list.hidden
     closeMenus()
@@ -518,7 +535,7 @@ document.addEventListener('click',async e=>{
         b.textContent=paused?tr('resume_slides'):tr('pause_slides')
         startSlides();break
       case 'retry':return route()
-      case 'menu':document.body.classList.add('open');break
+      case 'menu':document.body.classList.toggle('open');break
       case 'closeMenu':document.body.classList.remove('open');break
       case 'close':modal.close();break
       case 'theme':toggleTheme(null);frame();break

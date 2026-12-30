@@ -1,4 +1,22 @@
 {
+  "engagement_average": {
+    "pt": "Engajamento · curtidas / comentários por vídeo",
+    "en": "Engagement · likes / comments per video",
+    "es": "Interacción · Me gusta / comentarios por vídeo",
+    "fr": "Engagement · mentions J’aime / commentaires par vidéo"
+  },
+  "growth_title": {
+    "pt": "Ranking de crescimento",
+    "en": "Growth ranking",
+    "es": "Ranking de crecimiento",
+    "fr": "Classement par croissance"
+  },
+  "growth_window": {
+    "pt": "Visualizações · até 7 dias",
+    "en": "Views · up to 7 days",
+    "es": "Vistas · hasta 7 días",
+    "fr": "Vues · jusqu’à 7 jours"
+  },
   "dashboard": {
     "pt": "Painel",
     "en": "Dashboard",

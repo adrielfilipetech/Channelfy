@@ -491,6 +491,12 @@ class Integration(unittest.TestCase):
 
     def test_home_summary(self):
         self.add()
+        first = self.dash(home=1)["channels"][0]
+        self.assertIsNone(first["growth"])
+        self.assertIsNone(first["comments_per_video"])
+        self.assertEqual(first["likes_per_video"], 34)
+        with db.connect() as conn:
+            conn.execute("UPDATE samples SET comments=12 WHERE video=%s", (VID,))
         self.at += timedelta(minutes=1)
         self.views += 123
         db.collect(channel_id=CID)
@@ -498,6 +504,9 @@ class Integration(unittest.TestCase):
         self.assertEqual(channel["summary"]["views"], self.views)
         self.assertEqual(channel["trend"], [self.views-123, self.views])
         self.assertEqual(channel["summary"]["uploads"], 40)
+        self.assertAlmostEqual(channel["growth"], 0.123)
+        self.assertEqual(channel["comments_per_video"], 12)
+        self.assertEqual(channel["likes_per_video"], 34)
 
     def test_request_notification(self):
         with db.connect() as listener:
